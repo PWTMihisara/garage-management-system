@@ -38,10 +38,21 @@ for branch protection, file ownership, and local hook troubleshooting.
 
 - `main`: stable release/submission branch.
 - `dev`: integration branch; members open feature PRs here.
-- `issue-N-description`: individual task branches created from `dev`.
+- `feature/<name>-<task-description>`: one task branch created from `dev`, without
+  the issue number in its name.
 
 The leader promotes tested work from `dev` to `main` using a PR. Both shared
 branches need required checks and review protection.
+
+## Planning baseline
+
+Review the proposed [requirements](docs/requirements/README.md),
+[acceptance criteria](docs/requirements/acceptance-criteria.md),
+[architecture](docs/architecture/README.md),
+[data model](docs/architecture/data-model.md),
+[API contract](docs/architecture/api-contract.md) and
+[team handoffs](docs/team.md) before implementing the foundation.
+These are planning documents awaiting team review, not completed application features.
 
 ## Checks
 
