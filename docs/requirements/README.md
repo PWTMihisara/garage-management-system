@@ -88,11 +88,12 @@ No response-time benchmark, test pass rate or usability result is claimed yet.
 - [ ] Module owners agree the [data model](../architecture/data-model.md) and
       [API contract](../architecture/api-contract.md).
 - [x] The fifth member is confirmed as @Bhashi0426 and assigned #5/#11.
-- [ ] Publish the prepared trusted ownership policy update to `main`.
+- [x] Publish Bhashi's trusted ownership allocation to `dev` through PR #16.
+- [ ] Complete the target-branch checker migration in the contribution guide.
 - [ ] The tutor confirms the required GitHub Classroom submission arrangement.
 - [ ] Foundation and CI owners agree MongoDB replica-set setup for transactions.
 
-Classroom confirmation and publication of trusted ownership are still pending;
+Classroom confirmation and activation of the target-branch checker are still pending;
 do not mark them complete because this document exists. This is working planning material,
 not the final 2,000-word report. Declare AI assistance in the eventual submission.
 
