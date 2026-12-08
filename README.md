@@ -1,2 +1,59 @@
-# garage-management-system
-A full-stack garage management system for PUSL3120, built with React, Node.js, Express, MongoDB and WebSockets.
+# Garage Management System
+
+A full-stack garage management system for PUSL3120, built with React, Node.js,
+Express, MongoDB and WebSockets. Application features are not implemented yet;
+this repository currently contains the team plan and development checks.
+
+## Team responsibilities
+
+| Member                             | GitHub account       | Assigned issues       |
+| ---------------------------------- | -------------------- | --------------------- |
+| Leader / Customers                 | @PWTMihisara         | #1, #6, #10, #12, #13 |
+| Vehicles / Foundation              | @dineth-vimukthi     | #2, #7                |
+| Appointments / Authentication      | @imanthaisira-beep   | #3, #8                |
+| Repair jobs / Real-time updates    | @ItsTharu            | #4, #9                |
+| Spare parts / Testing coordination | Pending fifth member | #5, #11 (unassigned)  |
+
+Each member implements their module's frontend, backend, and tests. Everyone
+contributes evidence to the report and narrates their own work in the video.
+
+## Set up checks in VS Code
+
+Use Node.js 22.14 or newer (Node.js 22 is selected by `.nvmrc`):
+
+```sh
+git clone https://github.com/PWTMihisara/garage-management-system.git
+cd garage-management-system
+npm install
+npm run check
+```
+
+`npm install` runs `prepare` to install Husky hooks. Accept the recommended ESLint
+and Prettier VS Code extensions when prompted. This setup is required separately
+on every member's computer. See [the contribution guide](docs/contributing.md)
+for branch protection, file ownership, and local hook troubleshooting.
+
+## Checks
+
+- Pre-commit: tracked-file hygiene, ESLint and formatting for staged files.
+- Pre-push: tracked-file hygiene, ESLint, formatting, and contribution-policy tests.
+- GitHub Code quality: the same checks; application tests/build are required when
+  `client/package.json` or `server/package.json` is introduced.
+- GitHub Contribution policy: PR author must own each linked open issue; changed
+  files must stay inside that issue's approved paths. The leader can change shared
+  files but must still link an issue assigned to them.
+- Repository planning setup: creates milestones and area labels while preserving
+  assignees. Only the leader can run this workflow.
+
+Root tooling dependencies have exact direct versions. The foundation owner must
+commit the generated root `package-lock.json`; CI uses `npm ci` whenever it exists
+and uses `npm install` during the initial bootstrap only. Application packages
+must include lockfiles and real test scripts from their first PR.
+
+## Assessment evidence
+
+The required submission consists of a PDF report of at most 2,000 words, source
+and tests in the required GitHub Classroom repository, and one unlisted YouTube
+video of at most 8 minutes. Confirm the repository arrangement with the lecturer.
+Declare AI assistance and include the required signed declaration. These tooling
+checks do not replace application unit, integration, system, or usability tests.

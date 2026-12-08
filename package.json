@@ -1,0 +1,35 @@
+{
+  "name": "garage-management-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PUSL3120 garage management system and shared development checks",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "test": "node --test scripts/*.test.cjs",
+    "check": "npm run check:repo && npm run lint && npm run format:check && npm test",
+    "check:staged": "lint-staged",
+    "check:repo": "node scripts/check-repository.cjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.1",
+    "eslint": "9.39.1",
+    "eslint-plugin-react": "7.37.5",
+    "globals": "16.5.0",
+    "husky": "9.1.7",
+    "lint-staged": "16.2.7",
+    "prettier": "3.9.6"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,cjs}": [
+      "eslint --max-warnings=0",
+      "prettier --check"
+    ],
+    "*.{json,md,yml,yaml,css,html}": "prettier --check"
+  }
+}

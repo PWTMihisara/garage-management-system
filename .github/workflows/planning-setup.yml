@@ -1,0 +1,63 @@
+name: Repository planning setup
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/planning-setup.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  planning:
+    if: github.actor == 'PWTMihisara'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            const repo = context.repo;
+            const labels = [
+              ['frontend', '61DAFB', 'React client work'],
+              ['backend', '339933', 'Node.js API and MongoDB work'],
+              ['testing', 'BFD4F2', 'Automated, system and usability testing'],
+              ['ci', '5319E7', 'Commit checks and GitHub Actions'],
+              ['security', 'D93F0B', 'Authentication and authorization'],
+              ['realtime', '0052CC', 'WebSocket communication'],
+              ['priority:high', 'B60205', 'Foundation or critical dependency'],
+              ['reserved', 'C5DEF5', 'Reserved for the fifth member'],
+            ];
+            const existing = await github.paginate(github.rest.issues.listLabelsForRepo, { ...repo, per_page: 100 });
+            for (const [name, color, description] of labels) {
+              if (!existing.some(label => label.name === name)) await github.rest.issues.createLabel({ ...repo, name, color, description });
+            }
+            const titles = ['M1 — Planning and foundation', 'M2 — Core CRUD', 'M3 — Integration and real-time', 'M4 — Testing and evaluation', 'M5 — Report, video and submission'];
+            const milestones = await github.paginate(github.rest.issues.listMilestones, { ...repo, state: 'all', per_page: 100 });
+            const numbers = [];
+            for (const title of titles) {
+              let milestone = milestones.find(item => item.title === title);
+              if (!milestone) milestone = (await github.rest.issues.createMilestone({ ...repo, title })).data;
+              numbers.push(milestone.number);
+            }
+            const tasks = [
+              [1, 1, ['frontend', 'backend', 'testing']],
+              [2, 1, ['frontend', 'backend', 'testing']],
+              [3, 1, ['frontend', 'backend', 'testing']],
+              [4, 1, ['frontend', 'backend', 'testing']],
+              [5, 1, ['frontend', 'backend', 'testing', 'reserved']],
+              [6, 0, ['documentation', 'priority:high']],
+              [7, 0, ['frontend', 'backend', 'priority:high']],
+              [8, 0, ['security', 'frontend', 'backend', 'priority:high']],
+              [9, 2, ['realtime', 'frontend', 'backend']],
+              [10, 0, ['ci', 'priority:high']],
+              [11, 3, ['testing', 'reserved']],
+              [12, 4, ['documentation']],
+              [13, 4, ['documentation']],
+            ];
+            for (const [issue_number, milestoneIndex, names] of tasks) {
+              const issue = (await github.rest.issues.get({ ...repo, issue_number })).data;
+              const body = issue.body.replace(/ \(planning text only; a GitHub milestone has not yet been created\)\.?/g, '');
+              await github.rest.issues.update({ ...repo, issue_number, milestone: numbers[milestoneIndex], body });
+              await github.rest.issues.addLabels({ ...repo, issue_number, labels: names });
+            }
+            core.info('Verified five milestones and applied area labels to all 13 tasks. Assignees were preserved.');

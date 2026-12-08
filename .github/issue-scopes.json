@@ -1,0 +1,103 @@
+{
+  "leader": "PWTMihisara",
+  "issues": {
+    "1": [
+      "client/src/features/customers/",
+      "server/src/modules/customers/",
+      "client/tests/customers/",
+      "server/tests/customers/",
+      "docs/modules/customers.md"
+    ],
+    "2": [
+      "client/src/features/vehicles/",
+      "server/src/modules/vehicles/",
+      "client/tests/vehicles/",
+      "server/tests/vehicles/",
+      "docs/modules/vehicles.md"
+    ],
+    "3": [
+      "client/src/features/appointments/",
+      "server/src/modules/appointments/",
+      "client/tests/appointments/",
+      "server/tests/appointments/",
+      "docs/modules/appointments.md"
+    ],
+    "4": [
+      "client/src/features/jobs/",
+      "server/src/modules/jobs/",
+      "client/tests/jobs/",
+      "server/tests/jobs/",
+      "docs/modules/jobs.md"
+    ],
+    "5": [
+      "client/src/features/parts/",
+      "server/src/modules/parts/",
+      "client/tests/parts/",
+      "server/tests/parts/",
+      "docs/modules/parts.md"
+    ],
+    "6": ["docs/requirements/", "docs/architecture/", "docs/team.md"],
+    "7": [
+      "client/package.json",
+      "client/package-lock.json",
+      "client/index.html",
+      "client/vite.config.js",
+      "client/src/main.jsx",
+      "client/src/App.jsx",
+      "client/src/index.css",
+      "client/src/components/",
+      "client/src/lib/",
+      "server/package.json",
+      "server/package-lock.json",
+      "server/src/app.js",
+      "server/src/index.js",
+      "server/src/config/",
+      "server/tests/health.test.js",
+      "package.json",
+      "package-lock.json",
+      ".env.example",
+      "client/.env.example",
+      "server/.env.example",
+      "compose.yml",
+      "client/Dockerfile",
+      "server/Dockerfile",
+      ".dockerignore",
+      "docs/setup.md"
+    ],
+    "8": [
+      "client/src/features/auth/",
+      "server/src/modules/auth/",
+      "server/src/middleware/auth.js",
+      "client/tests/auth/",
+      "server/tests/auth/",
+      "docs/modules/auth.md"
+    ],
+    "9": [
+      "server/src/realtime/",
+      "client/src/realtime/",
+      "server/tests/realtime/",
+      "client/tests/realtime/",
+      "docs/modules/realtime.md",
+      "client/src/features/jobs/",
+      "server/src/modules/jobs/"
+    ],
+    "10": [
+      ".github/",
+      "scripts/",
+      ".husky/",
+      ".vscode/",
+      "eslint.config.mjs",
+      "package.json",
+      "package-lock.json",
+      ".prettierrc.json",
+      ".prettierignore",
+      ".editorconfig",
+      ".gitattributes",
+      ".nvmrc",
+      "docs/contributing.md"
+    ],
+    "11": ["docs/testing/", "tests/system/", "tests/uat/"],
+    "12": ["docs/report/"],
+    "13": ["docs/video/", "docs/submission/"]
+  }
+}

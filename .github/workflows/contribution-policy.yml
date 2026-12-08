@@ -1,0 +1,68 @@
+name: Contribution policy
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  issues:
+    types: [assigned, unassigned, closed, reopened]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  statuses: write
+jobs:
+  policy:
+    name: Validate contribution policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Only trusted main-branch policy is read. Never check out or execute PR code here.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            const { linkedIssues, evaluate } = require(process.env.GITHUB_WORKSPACE + '/scripts/issue-policy.cjs');
+            const policy = require(process.env.GITHUB_WORKSPACE + '/.github/issue-scopes.json');
+            const repo = context.repo;
+            let prs;
+            if (context.payload.pull_request) {
+              prs = [(await github.rest.pulls.get({ ...repo, pull_number: context.payload.pull_request.number })).data];
+            } else {
+              prs = await github.paginate(github.rest.pulls.list, { ...repo, state: 'open', base: 'main', per_page: 100 });
+            }
+            let failures = 0;
+            for (const pr of prs) {
+              const status = (state, description) => github.rest.repos.createCommitStatus({
+                ...repo, sha: pr.head.sha, context: 'Issue ownership and scope', state,
+                description: description.slice(0, 140),
+                target_url: process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + process.env.GITHUB_RUN_ID,
+              });
+              await status('pending', 'Checking linked issue assignment and file scope');
+              try {
+                const numbers = linkedIssues(pr.body);
+                if (numbers.length > 20) throw new Error('Link no more than 20 task issues per PR.');
+                const issues = [];
+                for (const issue_number of numbers) {
+                  try {
+                    issues.push((await github.rest.issues.get({ ...repo, issue_number })).data);
+                  } catch (error) {
+                    if (error.status !== 404) throw error;
+                  }
+                }
+                const files = await github.paginate(github.rest.pulls.listFiles, { ...repo, pull_number: pr.number, per_page: 100 });
+                if (files.length !== pr.changed_files) throw new Error('Not all changed files could be verified; split this PR.');
+                const errors = evaluate({ author: pr.user.login, body: pr.body, files, issues, policy });
+                if (errors.length) throw new Error(errors.join('\n'));
+                await status('success', 'Issue assignment and changed-file scope verified');
+                core.info('PR #' + pr.number + ': policy passed');
+              } catch (error) {
+                failures++;
+                core.error('PR #' + pr.number + ': ' + error.message);
+                await status('failure', 'Issue assignment or file scope needs attention; see workflow logs');
+              }
+            }
+            if (failures) core.setFailed(failures + ' pull request(s) failed contribution policy.');
