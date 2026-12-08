@@ -19,7 +19,8 @@ The leader must add a path scope and trusted owner before assigning a new task.
 Changing GitHub issue assignees alone does not change the approved owner. A member changing
 shared files needs an assigned, appropriately scoped task; listing another
 member's issue does not grant access. Renaming/deleting files is checked too.
-The fifth member's tasks stay unassigned until their GitHub account is confirmed.
+Member 5 is @Bhashi0426 and owns #5/#11. Their ownership check requires the
+prepared policy allocation to be published on `main`.
 
 The leader promotes tested work with a `dev` → `main` PR. Use `main` as the
 release/submission branch and `dev` as the integration branch. Do not push feature

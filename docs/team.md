@@ -10,17 +10,17 @@ Status: proposed shared baseline; individual acceptance requires team review.
 | Member 2 | @dineth-vimukthi   | Vehicles #2     | Runnable foundation #7                                                 |
 | Member 3 | @imanthaisira-beep | Appointments #3 | Authentication #8                                                      |
 | Member 4 | @ItsTharu          | Repair jobs #4  | WebSocket updates #9                                                   |
-| Member 5 | Pending            | Spare parts #5  | Integrated/usability testing coordination #11                          |
+| Member 5 | @Bhashi0426        | Spare parts #5  | Integrated/usability testing coordination #11                          |
 
 Each member owns their feature's frontend, backend and tests. The testing
 coordinator does not write everyone else's tests. All members contribute report
 evidence, review the architecture and narrate their own implemented work.
 
-Issues #5 and #11 remain unassigned until the fifth account is confirmed. The
-leader must also update the trusted `owners` entries in `.github/issue-scopes.json`
-on `main` before that member's PR can pass contribution policy. Assignment alone
-does not update the trusted allocation. The assessment requires five to seven
-members; the current four confirmed accounts are not the final required team.
+Issues #5 and #11 are assigned to @Bhashi0426, who has repository write access.
+The local trusted `owners` entries in `.github/issue-scopes.json` are prepared for
+this allocation. The leader must publish that update to `main` before the member's
+PR can pass contribution policy; assignment alone does not update trusted policy.
+The team now has five confirmed GitHub accounts.
 
 ## Start order and handoffs
 
@@ -43,8 +43,9 @@ identifier, not its execution order.
 - Pull the latest `dev` before starting each task.
 - Use one branch per issue: `feature/<name>-<task-description>`; **omit the issue
   number from the branch name**. Example: `feature/thamindu-requirements-architecture`.
-- Follow the exact branch name and commands in the assigned issue. For the pending
-  member, replace `member5` after their account is confirmed.
+- Follow the exact branch name and commands in the assigned issue. Member 5 uses
+  `feature/bhashi0426-spare-parts-management` and
+  `feature/bhashi0426-system-usability-testing`.
 - Commit/stash work before switching branches. On the feature branch, merge the
   latest `origin/dev`, resolve conflicts and run `npm run check` plus module tests.
 - **Feature PRs must target `dev`, not `main`.** Include `Closes #<issue-number>`
@@ -78,7 +79,8 @@ affected owners and update these documents in the same reviewed change.
 - [ ] Available members review and accept or amend this proposed baseline.
 - [ ] Confirm opening hours, slot capacity, horizon and lifecycle rules.
 - [ ] Confirm server sessions/CSRF and transaction-ready MongoDB setup.
-- [ ] Add the fifth member and update assignments/trusted policy.
+- [x] Confirm the fifth member and assign #5/#11 to @Bhashi0426.
+- [ ] Publish the prepared trusted ownership update to `main`.
 - [ ] Ask the tutor how this personal repository maps to the required Classroom repo.
 - [ ] Agree a different member to review the leader's planning PR.
 
