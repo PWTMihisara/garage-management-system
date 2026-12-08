@@ -3,12 +3,17 @@
 ## Working on a task
 
 1. Open an issue assigned to your GitHub account.
-2. Pull the latest `dev` and create a branch such as `issue-2-vehicle-crud`.
+2. Pull the latest `dev` and create the branch named in your issue, such as
+   `feature/dineth-vimukthi-vehicle-management`. Omit the issue number from the branch name.
 3. Work within the issue's paths in `.github/issue-scopes.json`.
 4. Run `npm run check`, plus your module's actual application tests.
 5. Commit and push from VS Code or a terminal.
 6. Open a PR to `dev`. Write `Closes #2` in the PR body (use your issue number).
 7. Attach actual test results/screenshots and request the leader's review.
+
+Set the PR labels and milestone to match its issue. The PR base/target must be
+`dev`. Read the [team handoffs and proposed contracts](team.md) before starting;
+keep the issue number in `Closes #2` even though branch names omit it.
 
 The leader must add a path scope and trusted owner before assigning a new task.
 Changing GitHub issue assignees alone does not change the approved owner. A member changing
