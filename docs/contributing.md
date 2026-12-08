@@ -3,17 +3,22 @@
 ## Working on a task
 
 1. Open an issue assigned to your GitHub account.
-2. Pull the latest `main` and create a branch such as `issue-2-vehicle-crud`.
+2. Pull the latest `dev` and create a branch such as `issue-2-vehicle-crud`.
 3. Work within the issue's paths in `.github/issue-scopes.json`.
 4. Run `npm run check`, plus your module's actual application tests.
 5. Commit and push from VS Code or a terminal.
-6. Open a PR to `main`. Write `Closes #2` in the PR body (use your issue number).
+6. Open a PR to `dev`. Write `Closes #2` in the PR body (use your issue number).
 7. Attach actual test results/screenshots and request the leader's review.
 
-The leader must add a path scope before assigning a new task. A member changing
+The leader must add a path scope and trusted owner before assigning a new task.
+Changing GitHub issue assignees alone does not change the approved owner. A member changing
 shared files needs an assigned, appropriately scoped task; listing another
 member's issue does not grant access. Renaming/deleting files is checked too.
 The fifth member's tasks stay unassigned until their GitHub account is confirmed.
+
+The leader promotes tested work with a `dev` → `main` PR. Use `main` as the
+release/submission branch and `dev` as the integration branch. Do not push feature
+work directly to either shared branch.
 
 ## What is installed locally
 
@@ -35,7 +40,7 @@ if the team chooses TypeScript, add the parser and a real type-check script firs
 
 ## GitHub checks and limitations
 
-`Code quality` runs on PRs and pushes to `main`. Node.js 22 and a MongoDB 7 service
+`Code quality` runs on PRs and pushes to `main` and `dev`. Node.js 22 and a MongoDB 7 service
 are available. Integration tests should use `MONGODB_URI`. Application packages
 need their own committed `package-lock.json` and `test` script, and the client
 also needs `build`. Test scripts must terminate in CI (no watch mode). Application
@@ -51,12 +56,12 @@ Issue labels and descriptions are documentation, not permission boundaries.
 ## Enable merge protection (repository owner)
 
 The connector cannot change repository administration settings. In GitHub Settings,
-configure a ruleset or branch protection for `main` where your plan supports it:
+configure a ruleset or branch protection for both `main` and `dev` where your plan supports it:
 
 - Require a pull request before merging, at least one approval, and code-owner review.
 - Dismiss stale approvals and require review of the latest changes.
 - Require `Code quality` and `Issue ownership and scope` checks to pass, and require
-  the branch to be current with `main`.
+  the branch to be current with its target branch.
 - Require conversation resolution; disallow force pushes and branch deletion.
 - Configure appropriate push restrictions and bypass permissions for the leader.
 

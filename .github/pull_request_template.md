@@ -2,6 +2,8 @@
 
 Closes #ISSUE_NUMBER
 
+Target `dev` for feature work. The leader promotes tested changes from `dev` to `main`.
+
 ## Changes
 
 Describe the changes and keep them within the assigned issue scope.

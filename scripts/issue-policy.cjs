@@ -33,6 +33,13 @@ function evaluate({ author, body, files, issues, policy }) {
       errors.push(`#${number} is not assigned to @${author}.`);
       continue;
     }
+    const owner = policy.owners[String(number)];
+    if (!owner || owner.toLowerCase() !== author.toLowerCase()) {
+      errors.push(
+        `#${number} is not allocated to @${author} in the leader-approved ownership policy.`,
+      );
+      continue;
+    }
     const paths = policy.issues[String(number)];
     if (!paths)
       errors.push(

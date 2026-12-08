@@ -24,6 +24,7 @@ Use Node.js 22.14 or newer (Node.js 22 is selected by `.nvmrc`):
 ```sh
 git clone https://github.com/PWTMihisara/garage-management-system.git
 cd garage-management-system
+git switch dev
 npm install
 npm run check
 ```
@@ -32,6 +33,15 @@ npm run check
 and Prettier VS Code extensions when prompted. This setup is required separately
 on every member's computer. See [the contribution guide](docs/contributing.md)
 for branch protection, file ownership, and local hook troubleshooting.
+
+## Branches
+
+- `main`: stable release/submission branch.
+- `dev`: integration branch; members open feature PRs here.
+- `issue-N-description`: individual task branches created from `dev`.
+
+The leader promotes tested work from `dev` to `main` using a PR. Both shared
+branches need required checks and review protection.
 
 ## Checks
 

@@ -1,7 +1,7 @@
 name: Contribution policy
 on:
   pull_request_target:
-    branches: [main]
+    branches: [main, dev]
     types: [opened, synchronize, reopened, edited, ready_for_review]
   issues:
     types: [assigned, unassigned, closed, reopened]
@@ -32,10 +32,10 @@ jobs:
             if (context.payload.pull_request) {
               prs = [(await github.rest.pulls.get({ ...repo, pull_number: context.payload.pull_request.number })).data];
             } else {
-              prs = await github.paginate(github.rest.pulls.list, { ...repo, state: 'open', base: 'main', per_page: 100 });
+              prs = await github.paginate(github.rest.pulls.list, { ...repo, state: 'open', per_page: 100 });
             }
             let failures = 0;
-            for (const pr of prs) {
+            for (const pr of prs.filter(item => ['main', 'dev'].includes(item.base.ref))) {
               const status = (state, description) => github.rest.repos.createCommitStatus({
                 ...repo, sha: pr.head.sha, context: 'Issue ownership and scope', state,
                 description: description.slice(0, 140),

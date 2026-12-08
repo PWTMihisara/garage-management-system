@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { evaluate, linkedIssues } = require('./issue-policy.cjs');
 const policy = {
   leader: 'leader',
+  owners: { 2: 'member', 7: 'member' },
   issues: {
     2: ['client/src/features/vehicles/', 'docs/vehicles.md'],
     7: ['client/src/App.jsx'],
@@ -92,6 +93,7 @@ test('leader can change shared files but still needs an assigned issue', () => {
     evaluate(
       input({
         author: 'leader',
+        policy: { ...policy, owners: { 2: 'leader' } },
         issues: [leaderIssue],
         files: [{ filename: '.github/workflows/ci.yml' }],
       }),
@@ -117,3 +119,15 @@ test('new issues fail until an approved scope exists', () =>
     evaluate(input({ policy: { ...policy, issues: {} } })).join(' '),
     /leader-approved/,
   ));
+
+test('rejects self-assignment to another members allocated issue', () => {
+  assert.match(
+    evaluate(
+      input({
+        author: 'other',
+        issues: [{ ...issue, assignees: [{ login: 'other' }] }],
+      }),
+    ).join(' '),
+    /leader-approved ownership/,
+  );
+});
