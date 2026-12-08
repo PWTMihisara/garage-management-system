@@ -19,8 +19,8 @@ The leader must add a path scope and trusted owner before assigning a new task.
 Changing GitHub issue assignees alone does not change the approved owner. A member changing
 shared files needs an assigned, appropriately scoped task; listing another
 member's issue does not grant access. Renaming/deleting files is checked too.
-Member 5 is @Bhashi0426 and owns #5/#11. Their ownership check requires the
-prepared policy allocation to be published on `main`.
+Member 5 is @Bhashi0426 and owns #5/#11. Their allocation is already in `dev`;
+feature PRs use that target branch's policy.
 
 The leader promotes tested work with a `dev` → `main` PR. Use `main` as the
 release/submission branch and `dev` as the integration branch. Do not push feature
@@ -53,11 +53,46 @@ also needs `build`. Test scripts must terminate in CI (no watch mode). Applicati
 checks explicitly report modules not implemented yet instead of claiming a pass
 for nonexistent tests. This setup provides CI; deployment is a later project task.
 
-`Contribution policy` checks GitHub PR authors and current GitHub issue assignees,
-not forgeable commit author text. Its separate `Issue ownership and scope` status
-is refreshed when PRs change or issues are assigned/unassigned/closed/reopened.
-It reads trusted policy from `main` and never executes PR code with a write token.
-Issue labels and descriptions are documentation, not permission boundaries.
+`Target branch contribution policy` checks GitHub PR authors and current GitHub
+issue assignees, not forgeable commit-author text. Its check is named
+`Issue ownership and scope (target branch)`.
+
+For a feature PR into `dev`, it reads `.github/issue-scopes.json` from that PR's
+`dev` base commit. For a release PR into `main`, it reads the `main` base commit.
+The evaluator is also checked out from the trusted target commit; the PR's own
+policy/evaluator changes cannot authorize that same PR. The workflow uses a
+read-only token and does not install dependencies or execute application code.
+
+This is a `pull_request` workflow so development changes can run without promoting
+application work to `main`. As with other PR workflows, the proposed workflow file
+itself can be modified by a contributor: leader review of workflow changes remains
+necessary. Do not describe this as an unbypassable security boundary while branch
+protection is not enforced.
+
+If issue ownership/state changes after a PR check, edit the PR description (for
+example, add a meaningful clarification) to refresh this check, or rerun its
+workflow. There is no new issue-event/default-branch handler in this workflow.
+
+### One-time migration from the legacy workflow
+
+The legacy `Contribution policy` workflow uses `pull_request_target` and still
+exists on the default branch until a future release. Merging its replacement into
+`dev` alone does not stop that legacy handler. Keep `main` code untouched:
+
+1. Commit/push this checker change and open its feature PR into `dev`.
+2. Verify the new `Issue ownership and scope (target branch)` job passes and obtain
+   review. Existing code-quality checks must still pass.
+3. In GitHub **Actions**, select the old **Contribution policy** workflow, open its
+   menu and choose **Disable workflow**. Disable only that legacy workflow; keep
+   **Target branch contribution policy** and **Code quality** enabled.
+4. Merge the reviewed checker PR into `dev`, then verify a Bhashi PR into `dev`
+   using the already allocated #5/#11 policy.
+
+The legacy workflow is removed from this feature branch, and disabling its old
+workflow entry is a repository Actions setting, not a push to `main`. Historical
+legacy check results remain. If protection is enabled later, require the new check
+name and remove any requirement for the old status names. A normal tested release
+can eventually carry the new workflow into `main`.
 
 ## Enable merge protection (repository owner)
 
@@ -66,7 +101,7 @@ configure a ruleset or branch protection for both `main` and `dev` where your pl
 
 - Require a pull request before merging, at least one approval, and code-owner review.
 - Dismiss stale approvals and require review of the latest changes.
-- Require `Code quality` and `Issue ownership and scope` checks to pass, and require
+- Require `Code quality` and `Issue ownership and scope (target branch)` checks to pass, and require
   the branch to be current with its target branch.
 - Require conversation resolution; disallow force pushes and branch deletion.
 - Configure appropriate push restrictions and bypass permissions for the leader.

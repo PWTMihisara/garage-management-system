@@ -17,9 +17,9 @@ coordinator does not write everyone else's tests. All members contribute report
 evidence, review the architecture and narrate their own implemented work.
 
 Issues #5 and #11 are assigned to @Bhashi0426, who has repository write access.
-The local trusted `owners` entries in `.github/issue-scopes.json` are prepared for
-this allocation. The leader must publish that update to `main` before the member's
-PR can pass contribution policy; assignment alone does not update trusted policy.
+The trusted `owners` entries in `.github/issue-scopes.json` allocate these issues
+to Bhashi on `dev`. The new target-branch checker uses that policy for feature PRs;
+complete the legacy-workflow migration in [the contribution guide](contributing.md).
 The team now has five confirmed GitHub accounts.
 
 ## Start order and handoffs
@@ -80,7 +80,8 @@ affected owners and update these documents in the same reviewed change.
 - [ ] Confirm opening hours, slot capacity, horizon and lifecycle rules.
 - [ ] Confirm server sessions/CSRF and transaction-ready MongoDB setup.
 - [x] Confirm the fifth member and assign #5/#11 to @Bhashi0426.
-- [ ] Publish the prepared trusted ownership update to `main`.
+- [x] Publish Bhashi's trusted ownership allocation to `dev` through PR #16.
+- [ ] Activate the target-branch checker and disable only the legacy workflow.
 - [ ] Ask the tutor how this personal repository maps to the required Classroom repo.
 - [ ] Agree a different member to review the leader's planning PR.
 

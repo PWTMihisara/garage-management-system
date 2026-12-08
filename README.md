@@ -60,9 +60,10 @@ These are planning documents awaiting team review, not completed application fea
 - Pre-push: tracked-file hygiene, ESLint, formatting, and contribution-policy tests.
 - GitHub Code quality: the same checks; application tests/build are required when
   `client/package.json` or `server/package.json` is introduced.
-- GitHub Contribution policy: PR author must own each linked open issue; changed
+- GitHub Target branch contribution policy: PR author must own each linked open issue; changed
   files must stay inside that issue's approved paths. The leader can change shared
-  files but must still link an issue assigned to them.
+  files but must still link an issue assigned to them. Policy comes from the PR's
+  target branch, so development allocation changes can stay on `dev`.
 - Repository planning setup: creates milestones and area labels while preserving
   assignees. Only the leader can run this workflow.
 
