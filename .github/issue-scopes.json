@@ -98,7 +98,8 @@
     ],
     "11": ["docs/testing/", "tests/system/", "tests/uat/"],
     "12": ["docs/report/"],
-    "13": ["docs/video/", "docs/submission/"]
+    "13": ["docs/video/", "docs/submission/"],
+    "19": ["LICENSE", "README.md", "package.json"]
   },
   "owners": {
     "1": "PWTMihisara",
@@ -113,6 +114,7 @@
     "10": "PWTMihisara",
     "11": "Bhashi0426",
     "12": "PWTMihisara",
-    "13": "PWTMihisara"
+    "13": "PWTMihisara",
+    "19": "PWTMihisara"
   }
 }
