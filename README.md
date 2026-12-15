@@ -12,7 +12,7 @@ this repository currently contains the team plan and development checks.
 | Vehicles / Foundation              | @dineth-vimukthi     | #2, #7                |
 | Appointments / Authentication      | @imanthaisira-beep   | #3, #8                |
 | Repair jobs / Real-time updates    | @ItsTharu            | #4, #9                |
-| Spare parts / Testing coordination | Pending fifth member | #5, #11 (unassigned)  |
+| Spare parts / Testing coordination | @Bhashi0426          | #5, #11               |
 
 Each member implements their module's frontend, backend, and tests. Everyone
 contributes evidence to the report and narrates their own work in the video.
