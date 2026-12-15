@@ -67,3 +67,8 @@ and tests in the required GitHub Classroom repository, and one unlisted YouTube
 video of at most 8 minutes. Confirm the repository arrangement with the lecturer.
 Declare AI assistance and include the required signed declaration. These tooling
 checks do not replace application unit, integration, system, or usability tests.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+Copyright (c) 2026 Garage Management System contributors.
