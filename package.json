@@ -2,6 +2,7 @@
   "name": "garage-management-system",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "PUSL3120 garage management system and shared development checks",
   "engines": {
     "node": ">=22.14.0"
