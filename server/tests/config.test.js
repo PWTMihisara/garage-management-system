@@ -20,11 +20,44 @@ test('explicit deployment configuration is accepted', () => {
     HOST: '0.0.0.0',
     PORT: '8080',
     NODE_ENV: 'production',
+    APP_ORIGINS: 'https://garage.example',
     MONGODB_TIMEOUT_MS: '10000',
   });
   assert.equal(config.host, '0.0.0.0');
   assert.equal(config.port, 8080);
   assert.equal(config.mongoTimeoutMs, 10000);
+});
+
+test('allowed origins are exact and production requires explicit HTTPS origins', () => {
+  for (const origins of [
+    '',
+    '*',
+    'http://localhost:5173/',
+    'https://example.com/path',
+    'null',
+  ]) {
+    assert.throws(
+      () => loadConfig({ ...base, APP_ORIGINS: origins }),
+      /APP_ORIGINS/,
+    );
+  }
+  assert.throws(
+    () => loadConfig({ ...base, NODE_ENV: 'production' }),
+    /APP_ORIGINS/,
+  );
+  assert.throws(
+    () =>
+      loadConfig({
+        ...base,
+        NODE_ENV: 'production',
+        APP_ORIGINS: 'http://garage.example',
+      }),
+    /HTTPS/,
+  );
+  assert.deepEqual(loadConfig(base).appOrigins, [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+  ]);
 });
 
 test('missing/invalid MongoDB configuration fails without echoing credentials', () => {

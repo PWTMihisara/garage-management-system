@@ -21,8 +21,38 @@ export function loadConfig(env = process.env) {
   if (!host.trim() || /\s/.test(host)) {
     throw new Error('HOST must be a non-empty hostname or IP address.');
   }
+  const origins =
+    env.APP_ORIGINS ??
+    (nodeEnv === 'production'
+      ? ''
+      : 'http://localhost:5173,http://127.0.0.1:5173');
+  const appOrigins = origins
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  if (
+    !appOrigins.length ||
+    appOrigins.length > 8 ||
+    appOrigins.some((origin) => {
+      try {
+        const url = new URL(origin);
+        return (
+          url.origin !== origin ||
+          !['http:', 'https:'].includes(url.protocol) ||
+          (nodeEnv === 'production' && url.protocol !== 'https:')
+        );
+      } catch {
+        return true;
+      }
+    })
+  ) {
+    throw new Error(
+      'APP_ORIGINS must list exact HTTP(S) origins; production requires HTTPS.',
+    );
+  }
   return Object.freeze({
     nodeEnv,
+    appOrigins: Object.freeze([...new Set(appOrigins)]),
     host,
     port: integer(env.PORT, 3000, 'PORT', 1, 65535),
     mongoUri,

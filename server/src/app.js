@@ -1,8 +1,10 @@
 import express from 'express';
+import { AuthError } from './modules/auth/errors.js';
 
 export function createApp({
   checkDatabase = async () => false,
   routes = [],
+  middleware = [],
 } = {}) {
   const app = express();
   app.disable('x-powered-by');
@@ -34,6 +36,8 @@ export function createApp({
     res.json({ data: { status: 'ready' } });
   });
 
+  if (middleware.length) app.use('/api/v1', ...middleware);
+
   // Feature owners export an Express router; composition stays in index.js.
   for (const { path, router } of routes) {
     if (!/^\/[a-z][a-z0-9-]*$/.test(path)) {
@@ -55,6 +59,16 @@ export function createApp({
     });
   });
   app.use((error, _req, res, _next) => {
+    if (error instanceof AuthError) {
+      if (error.retryAfter) res.set('Retry-After', String(error.retryAfter));
+      return res.status(error.status).json({
+        error: {
+          code: error.code,
+          message: error.message,
+          ...(error.fields ? { fields: error.fields } : {}),
+        },
+      });
+    }
     if (error.type === 'entity.parse.failed') {
       return res.status(400).json({
         error: { code: 'VALIDATION_ERROR', message: 'Send a valid JSON body.' },
