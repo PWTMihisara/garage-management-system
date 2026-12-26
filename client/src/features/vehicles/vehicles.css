@@ -1,0 +1,59 @@
+.vehicle-customer-picker {
+  border: 1px solid #dce3d7 !important;
+  padding: 14px !important;
+  margin-block: 20px !important;
+  border-radius: 7px;
+}
+.vehicle-owner-options {
+  list-style: none;
+  padding: 0;
+  max-height: 210px;
+  overflow-y: auto;
+}
+.vehicle-owner-options li {
+  margin-block: 5px;
+}
+.vehicle-owner-options button {
+  text-align: left;
+  width: 100%;
+}
+.vehicle-owner-options small {
+  display: block;
+  margin-top: 3px;
+}
+.vehicle-owner-options button[aria-pressed='true'] {
+  background: #e8eddd;
+  border-color: #6f805c;
+}
+.vehicle-history {
+  border-top: 1px solid #e1e6dc;
+  padding-top: 20px;
+  margin-top: 25px;
+}
+.vehicle-history ul {
+  list-style: none;
+  padding: 0;
+}
+.vehicle-history li {
+  border-bottom: 1px solid #edf0e9;
+  padding-block: 12px;
+  overflow-wrap: anywhere;
+}
+.vehicle-history .customer-tag {
+  margin: 8px;
+}
+.vehicle-history p {
+  white-space: pre-wrap;
+}
+.vehicle-history small {
+  color: #6a7b70;
+}
+@media (max-width: 580px) {
+  .sidebar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sidebar nav {
+    margin-left: 0;
+  }
+}

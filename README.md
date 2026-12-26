@@ -5,7 +5,9 @@ Express, MongoDB and WebSockets. The foundation provides a React workspace,
 Express health/readiness endpoints and a MongoDB replica-set setup. Authentication
 adds customer registration, login/logout, server sessions and role/ownership
 guards. Customer management adds an admin directory, walk-in records, customer
-self-service profiles and safe archival. Other business CRUD modules and WebSocket
+self-service profiles and safe archival. Vehicle management adds owner-scoped
+registration, a searchable directory and retained service history. Other business
+CRUD modules and WebSocket
 delivery are not implemented yet.
 
 See [setup and verification](docs/setup.md) for installation, separate client/API/database
@@ -13,6 +15,8 @@ processes, Docker Compose, tests and the current verification limits.
 See [authentication](docs/modules/auth.md) for session/CSRF behavior, staff seeding
 and authentication verification. See [customer management](docs/modules/customers.md)
 for customer permissions, archival, integration requirements and verification.
+See [vehicle management](docs/modules/vehicles.md) for registration, ownership,
+service history and dependent-write integration.
 
 ## Team responsibilities
 
