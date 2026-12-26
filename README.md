@@ -6,7 +6,9 @@ Express health/readiness endpoints and a MongoDB replica-set setup. Authenticati
 adds customer registration, login/logout, server sessions and role/ownership
 guards. Customer management adds an admin directory, walk-in records, customer
 self-service profiles and safe archival. Vehicle management adds owner-scoped
-registration, a searchable directory and retained service history. Other business
+registration, a searchable directory and retained service history. Appointment
+management adds slot availability, booking, admin confirmation and versioned
+cancellation. Other business
 CRUD modules and WebSocket
 delivery are not implemented yet.
 
@@ -16,7 +18,8 @@ See [authentication](docs/modules/auth.md) for session/CSRF behavior, staff seed
 and authentication verification. See [customer management](docs/modules/customers.md)
 for customer permissions, archival, integration requirements and verification.
 See [vehicle management](docs/modules/vehicles.md) for registration, ownership,
-service history and dependent-write integration.
+service history and dependent-write integration. See [appointments](docs/modules/appointments.md)
+for Colombo scheduling, booking conflicts, lifecycle rules and job conversion.
 
 ## Team responsibilities
 

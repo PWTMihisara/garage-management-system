@@ -1,0 +1,30 @@
+.appointment-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.customer-editor select,
+.appointment-filters select,
+.appointment-filters input {
+  font: inherit;
+  color: #263b35;
+  border: 1px solid #dce3d7;
+  border-radius: 5px;
+  padding: 10px;
+  max-width: 100%;
+  background: #fff;
+}
+.customer-editor select {
+  width: 100%;
+  margin-block: 8px 15px;
+}
+.appointment-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+.appointment-filters label {
+  display: grid;
+  gap: 6px;
+  font-size: 11px;
+}

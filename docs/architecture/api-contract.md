@@ -1,6 +1,6 @@
 # HTTP API, authorization and event contract
 
-Status: health/readiness, authentication, customer and vehicle routes are implemented.
+Status: health/readiness, authentication, customer, vehicle and appointment routes are implemented.
 Other routes and WebSocket delivery remain proposed integration contracts.
 Base path: `/api/v1`. Use JSON and same-origin requests with session cookies.
 
@@ -97,6 +97,19 @@ and only their assigned jobs in `/vehicles/:id/jobs`, but cannot list or mutate
 vehicles. Vehicle history retains archived jobs and hides internal notes and
 mechanic IDs from customers. See [vehicles](../modules/vehicles.md) for the shared
 transaction lock that future booking/job writers must use.
+
+Appointments reserve one 60-minute garage slot, Monday–Saturday at 09:00–16:00
+Asia/Colombo. Only future slots in the rolling next 30 days are accepted. Availability
+returns `{ data: { date, timeZone, durationMinutes, slots: [UTC ISO starts] } }` and
+is advisory; the partial unique slot index decides concurrent writes. PATCH requires
+`expectedVersion`; DELETE requires a JSON `{ expectedVersion }` body and cancels an
+eligible future booking. Public creation always starts `requested`; only admins
+confirm. Cancelled records are archived and release the slot, while converted
+records remain read-only and retain their reservation. Appointment lists accept
+`page`, `limit`, `vehicleId`, `status`, Colombo `date` and admin-only
+`includeArchived=true`; ownership is enforced for every filter. Job creation must
+use the documented same-transaction conversion helper. See
+[appointments](../modules/appointments.md) for the exact lifecycle and examples.
 
 ## Supporting routes
 
