@@ -14,17 +14,23 @@ export function createApiClient(fetchImpl = globalThis.fetch) {
     { body, csrfToken, headers, ...options } = {},
   ) {
     // Keep credentials on the same origin, including when modules supply paths.
-    let decoded;
+    let decodedPath;
+    const pathname = typeof path === 'string' ? path.split('?')[0] : '';
     try {
-      decoded = decodeURIComponent(path);
+      decodeURIComponent(path);
+      decodedPath = decodeURIComponent(pathname);
     } catch {
       throw new TypeError('Use a correctly encoded relative API path.');
     }
     if (
-      !/^\/[a-zA-Z0-9][a-zA-Z0-9/_?=&.%-]*$/.test(path) ||
-      decoded.includes('..') ||
-      decoded.includes('\\') ||
-      decoded.includes('%')
+      typeof path !== 'string' ||
+      path.length > 4096 ||
+      !/^\/[a-zA-Z0-9][a-zA-Z0-9/_.%-]*$/.test(pathname) ||
+      /[\\#]/.test(path) ||
+      [...path].some((character) => character.charCodeAt(0) <= 32) ||
+      decodedPath.includes('..') ||
+      decodedPath.includes('\\') ||
+      decodedPath.includes('%')
     ) {
       throw new TypeError('Use a relative API path such as /health.');
     }

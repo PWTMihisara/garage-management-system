@@ -1,6 +1,5 @@
 import mongoose from 'mongoose';
 
-// Minimal registration dependency for #8; customer CRUD is implemented under #1.
 export function customerModel(connection = mongoose.connection) {
   const schema = new mongoose.Schema(
     {
@@ -14,8 +13,9 @@ export function customerModel(connection = mongoose.connection) {
         maxlength: 254,
       },
       phone: { type: String, required: true },
-      address: { type: String, maxlength: 500 },
+      address: { type: String, trim: true, maxlength: 500, default: '' },
       archivedAt: { type: Date, default: null },
+      referenceVersion: { type: Number, default: 0, select: false },
     },
     { timestamps: true, strict: 'throw' },
   );
@@ -26,5 +26,6 @@ export function customerModel(connection = mongoose.connection) {
       partialFilterExpression: { userId: { $type: 'objectId' } },
     },
   );
+  schema.index({ archivedAt: 1, fullName: 1, _id: 1 });
   return connection.models.Customer || connection.model('Customer', schema);
 }

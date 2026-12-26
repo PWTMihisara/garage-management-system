@@ -4,12 +4,15 @@ A full-stack garage management system for PUSL3120, built with React, Node.js,
 Express, MongoDB and WebSockets. The foundation provides a React workspace,
 Express health/readiness endpoints and a MongoDB replica-set setup. Authentication
 adds customer registration, login/logout, server sessions and role/ownership
-guards. Business CRUD modules and WebSocket delivery are not implemented yet.
+guards. Customer management adds an admin directory, walk-in records, customer
+self-service profiles and safe archival. Other business CRUD modules and WebSocket
+delivery are not implemented yet.
 
 See [setup and verification](docs/setup.md) for installation, separate client/API/database
 processes, Docker Compose, tests and the current verification limits.
 See [authentication](docs/modules/auth.md) for session/CSRF behavior, staff seeding
-and authentication verification.
+and authentication verification. See [customer management](docs/modules/customers.md)
+for customer permissions, archival, integration requirements and verification.
 
 ## Team responsibilities
 

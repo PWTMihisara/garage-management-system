@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
 import { createAuthModule } from './modules/auth/index.js';
+import { createCustomerModule } from './modules/customers/index.js';
 import {
   checkDatabase,
   connectDatabase,
@@ -13,10 +14,20 @@ async function start() {
   await connectDatabase(config);
   const authentication = createAuthModule({ config });
   await authentication.store.initialize();
+  const customers = createCustomerModule({
+    onSessionsRevoked: (ids) => {
+      for (const id of ids)
+        authentication.auth.events.emit('sessionRevoked', id);
+    },
+  });
+  await customers.store.initialize();
   const app = createApp({
     checkDatabase,
     middleware: authentication.middleware,
-    routes: [{ path: '/auth', router: authentication.router }],
+    routes: [
+      { path: '/auth', router: authentication.router },
+      { path: '/customers', router: customers.router },
+    ],
   });
   // #9 can subscribe to authentication.auth.events and revalidate every socket
   // message via resolveSession; no WebSocket transport is installed yet.

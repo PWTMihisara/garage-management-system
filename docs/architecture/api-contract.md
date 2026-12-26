@@ -1,6 +1,7 @@
 # HTTP API, authorization and event contract
 
-Status: proposed integration contract. Routes below are not implemented yet.
+Status: health/readiness, authentication and customer routes are implemented.
+Other routes and WebSocket delivery remain proposed integration contracts.
 Base path: `/api/v1`. Use JSON and same-origin requests with session cookies.
 
 ## Shared conventions
@@ -76,6 +77,14 @@ List endpoints filter by role on the server; customers do not supply another
 customer's scope. Mechanics may read vehicle details only when linked to an
 assigned job and cannot list unrelated vehicles/appointments/customer records.
 Do not expose inventory pricing to customers through private parts endpoints.
+
+Customer contact input is `{ fullName, email, phone, address? }`; PATCH accepts
+only changed contact fields. Contact email does not change the sign-in email.
+Customers can list only their own profile; mechanics cannot use customer routes.
+Customer lists accept `page`, `limit`, literal `search` (name/email/phone) and
+admin-only `includeArchived=true`. Detail reads accept only `includeArchived`.
+Unknown fields/filters are rejected. See [customer management](../modules/customers.md)
+for archive checks and the transaction lock required by dependent writers.
 
 ## Supporting routes
 
