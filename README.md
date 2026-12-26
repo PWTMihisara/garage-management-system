@@ -1,8 +1,12 @@
 # Garage Management System
 
 A full-stack garage management system for PUSL3120, built with React, Node.js,
-Express, MongoDB and WebSockets. Application features are not implemented yet;
-this repository currently contains the team plan and development checks.
+Express, MongoDB and WebSockets. The foundation provides a React workspace,
+Express health/readiness endpoints and a MongoDB replica-set setup. Authentication,
+business modules and WebSocket delivery are not implemented yet.
+
+See [setup and verification](docs/setup.md) for installation, separate client/API/database
+processes, Docker Compose, tests and the current verification limits.
 
 ## Team responsibilities
 

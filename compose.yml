@@ -1,0 +1,97 @@
+# Local development only: an unauthenticated, single-node MongoDB replica set.
+services:
+  mongodb:
+    image: mongo:7.0
+    command: ['mongod', '--replSet', 'rs0', '--bind_ip_all']
+    ports:
+      - '127.0.0.1:27017:27017'
+    volumes:
+      - garage-mongodb:/data/db
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'mongosh',
+          '--quiet',
+          '--eval',
+          'quit(db.adminCommand({ ping: 1 }).ok ? 0 : 1)',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  mongo-init:
+    image: mongo:7.0
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    entrypoint: ['mongosh', '--host', 'mongodb:27017', '--quiet', '--eval']
+    command:
+      - |
+        try {
+          rs.status();
+        } catch (error) {
+          if (error.code !== 94) throw error;
+          rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongodb:27017' }] });
+        }
+        let ready = false;
+        for (let i = 0; i < 60; i++) {
+          if (db.adminCommand({ hello: 1 }).isWritablePrimary) { ready = true; break; }
+          sleep(1000);
+        }
+        if (!ready) throw new Error('Replica set did not elect a primary.');
+    restart: 'no'
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: '3000'
+      MONGODB_URI: mongodb://mongodb:27017/garage?replicaSet=rs0
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/v1/ready').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    environment:
+      API_PROXY_TARGET: http://server:3000
+    ports:
+      - '127.0.0.1:5173:5173'
+    depends_on:
+      server:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:5173/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  garage-mongodb:

@@ -8,6 +8,11 @@
     "node": ">=22.14.0"
   },
   "scripts": {
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build": "npm --prefix client run build",
+    "test:apps": "npm --prefix server test && npm --prefix client test",
+    "test:db": "npm --prefix server run test:db",
     "prepare": "husky",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier . --write",
