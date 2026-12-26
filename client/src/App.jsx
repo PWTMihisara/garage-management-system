@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ServiceStatus from './components/ServiceStatus.jsx';
+import AccountMenu from './features/auth/AccountMenu.jsx';
 import { api } from './lib/api.js';
 import { checkServices } from './lib/status.js';
 
@@ -116,7 +117,10 @@ export default function App() {
             Workspace <span className="breadcrumb-divider">/</span>{' '}
             <strong>Overview</strong>
           </span>
-          <span className="environment-label">LOCAL DEVELOPMENT</span>
+          <div className="topbar-right">
+            <AccountMenu />
+            <span className="environment-label">LOCAL DEVELOPMENT</span>
+          </div>
         </header>
         <main id="main">
           <div className="page-heading">

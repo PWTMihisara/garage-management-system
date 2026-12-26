@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
+import { createAuthModule } from './modules/auth/index.js';
 import {
   checkDatabase,
   connectDatabase,
@@ -10,7 +11,15 @@ import {
 async function start() {
   const config = loadConfig();
   await connectDatabase(config);
-  const app = createApp({ checkDatabase });
+  const authentication = createAuthModule({ config });
+  await authentication.store.initialize();
+  const app = createApp({
+    checkDatabase,
+    middleware: authentication.middleware,
+    routes: [{ path: '/auth', router: authentication.router }],
+  });
+  // #9 can subscribe to authentication.auth.events and revalidate every socket
+  // message via resolveSession; no WebSocket transport is installed yet.
   // The same HTTP server will host Socket.IO under issue #9.
   const server = createServer(app);
   server.on('error', () => {

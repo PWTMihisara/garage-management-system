@@ -54,7 +54,8 @@ npm run dev:client
 Open <http://localhost:5173>. The status panel calls `/api/v1/health` and
 `/api/v1/ready` through Vite's same-origin proxy. Use **Check again** to refresh
 after stopping/restarting a service. There is an eight-second request timeout.
-There are no login credentials until issue #8 is implemented.
+Authentication now opens before the workspace. Register a fictional customer, or
+explicitly seed admin/mechanic accounts using the [authentication guide](modules/auth.md).
 
 The server connects to MongoDB and checks for a writable replica-set primary
 before listening. A failed startup exits with a sanitized error. The process
@@ -140,12 +141,12 @@ server/src/
   modules/<feature>/          Router, controller, service, model and validation
 ```
 
-Export a feature router and register it in `index.js` with
-`createApp({ checkDatabase, routes: [{ path: '/vehicles', router }] })` after
-implementing the feature. Routers mount under `/api/v1`; the health/readiness
+Export a feature router and add it to the existing `routes` array in `index.js`
+after implementing the feature. Preserve `authentication.middleware` and the
+`/auth` router during composition. Routers mount under `/api/v1`; health/readiness
 paths are reserved. No placeholder business endpoints are mounted. Feature owners
-must add authorization/validation before registering private routes. Auth/session
-middleware belongs to issue #8; the current API has only public health checks.
+must add `requireAuth(...)`, record ownership and business validation before
+registering private routes; session context/CSRF checks alone are not role guards.
 
 The HTTP client sends `credentials: 'include'`, accepts `csrfToken` per request,
 encodes JSON and retains list metadata. It supports AbortSignal cancellation,
