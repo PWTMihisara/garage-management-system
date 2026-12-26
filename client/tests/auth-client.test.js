@@ -107,3 +107,19 @@ test('logout refreshes a stale CSRF token once and handles an already expired ac
   assert.equal(attempts, 2);
   assert.equal(tokens, 2);
 });
+
+test('self-archival forgets the old CSRF token before the next sign-in', async () => {
+  let bootstraps = 0;
+  const used = [];
+  const client = createAuthClient(async (path, options) => {
+    if (path === '/auth/csrf')
+      return { data: { csrfToken: `anonymous-${++bootstraps}` } };
+    used.push(options.csrfToken);
+    return { data: { user: { id: 'fictional' }, csrfToken: 'signed-in' } };
+  });
+  await client.login({});
+  client.forgetSession();
+  await client.login({});
+  assert.equal(bootstraps, 2);
+  assert.deepEqual(used, ['anonymous-1', 'anonymous-2']);
+});

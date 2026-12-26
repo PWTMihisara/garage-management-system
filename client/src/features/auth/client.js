@@ -89,5 +89,8 @@ export function createAuthClient(request = api, onSessionEnded = () => {}) {
       }
     },
     refreshCsrf: csrf,
+    forgetSession: () => {
+      csrfToken = undefined;
+    },
   };
 }

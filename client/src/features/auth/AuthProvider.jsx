@@ -79,6 +79,17 @@ export default function AuthProvider({ children }) {
         register: (details) => authenticate('register', details),
         logout,
         request: client.request,
+        refreshIdentity: async () => {
+          const result = await client.request('/auth/me');
+          setUser(result.data);
+        },
+        profileArchived: () => {
+          client.forgetSession();
+          setUser(null);
+          setNotice(
+            'Your profile was archived and your login account was disabled. You have been signed out.',
+          );
+        },
         retry: () => setRetry((value) => value + 1),
       }}
     >

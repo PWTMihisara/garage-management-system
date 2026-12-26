@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import ServiceStatus from './components/ServiceStatus.jsx';
 import AccountMenu from './features/auth/AccountMenu.jsx';
+import { useAuth } from './features/auth/context.js';
+import CustomersPage from './features/customers/CustomersPage.jsx';
 import { api } from './lib/api.js';
 import { checkServices } from './lib/status.js';
 
@@ -34,6 +36,11 @@ const modules = [
 const initial = { api: 'checking', database: 'checking' };
 
 export default function App() {
+  const { user } = useAuth();
+  const route = () =>
+    window.location.hash === '#/customers' ? 'customers' : 'overview';
+  const [view, setView] = useState(route);
+  const canManageCustomers = ['admin', 'customer'].includes(user.role);
   const [status, setStatus] = useState(initial);
   const [checking, setChecking] = useState(true);
   const [checkedAt, setCheckedAt] = useState(null);
@@ -71,6 +78,18 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const navigate = () => {
+      if (!['#/customers', '#/overview'].includes(window.location.hash)) return;
+      setView(
+        window.location.hash === '#/customers' ? 'customers' : 'overview',
+      );
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
+
   const connected = status.api === 'online' && status.database === 'online';
 
   return (
@@ -87,16 +106,30 @@ export default function App() {
         </a>
         <p className="nav-label">WORKSPACE</p>
         <nav aria-label="Workspace navigation">
-          <a className="nav-active" href="#main" aria-current="page">
+          <a
+            className={view === 'overview' ? 'nav-active' : 'nav-idle'}
+            href="#/overview"
+            aria-current={view === 'overview' ? 'page' : undefined}
+          >
             <span aria-hidden="true">▦</span> Overview{' '}
             <span className="nav-arrow" aria-hidden="true">
               ↗
             </span>
           </a>
+          {canManageCustomers && (
+            <a
+              className={view === 'customers' ? 'nav-active' : 'nav-idle'}
+              href="#/customers"
+              aria-current={view === 'customers' ? 'page' : undefined}
+            >
+              <span aria-hidden="true">◎</span>
+              {user.role === 'customer' ? 'My profile' : 'Customers'}
+            </a>
+          )}
         </nav>
         <p className="nav-label modules-label">PLANNED MODULES</p>
         <ul className="module-nav">
-          {modules.map((module) => (
+          {modules.slice(1).map((module) => (
             <li key={module.name}>
               <span className="nav-number">{module.number}</span>
               {module.name}
@@ -115,7 +148,13 @@ export default function App() {
         <header className="topbar">
           <span>
             Workspace <span className="breadcrumb-divider">/</span>{' '}
-            <strong>Overview</strong>
+            <strong>
+              {view === 'customers'
+                ? user.role === 'customer'
+                  ? 'My profile'
+                  : 'Customers'
+                : 'Overview'}
+            </strong>
           </span>
           <div className="topbar-right">
             <AccountMenu />
@@ -123,122 +162,150 @@ export default function App() {
           </div>
         </header>
         <main id="main">
-          <div className="page-heading">
-            <div>
-              <p className="eyebrow">THE WORKSHOP, CONNECTED</p>
-              <h1>
-                Workspace overview<span>.</span>
-              </h1>
-              <p className="page-description">
-                One place to bring your garage operations together.
-              </p>
-            </div>
-            <span className="version-tag">FOUNDATION / 01</span>
-          </div>
-
-          <section className="welcome-panel" aria-labelledby="welcome-title">
-            <div className="welcome-copy">
-              <span className="panel-kicker">BUILDING THE BASICS</span>
-              <h2 id="welcome-title">
-                Good service starts
-                <br />
-                with a solid foundation.
-              </h2>
-              <p>
-                The workspace is taking shape. Check the service connection
-                below before adding your first garage records.
-              </p>
-              <a className="text-link" href="#connections">
-                View service connection <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-            <div className="workshop-art" aria-hidden="true">
-              <div className="orbit orbit-one" />
-              <div className="orbit orbit-two" />
-              <div className="art-center">
-                g<span>.</span>
+          {view === 'customers' ? (
+            <CustomersPage />
+          ) : (
+            <>
+              <div className="page-heading">
+                <div>
+                  <p className="eyebrow">THE WORKSHOP, CONNECTED</p>
+                  <h1>
+                    Workspace overview<span>.</span>
+                  </h1>
+                  <p className="page-description">
+                    One place to bring your garage operations together.
+                  </p>
+                </div>
+                <span className="version-tag">FOUNDATION / 01</span>
               </div>
-              <span className="art-label">READY FOR WHAT'S NEXT</span>
-            </div>
-          </section>
 
-          <section
-            className="connection-panel"
-            id="connections"
-            aria-labelledby="connection-title"
-          >
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">LIVE CONNECTION</p>
-                <h2 id="connection-title">Service status</h2>
-              </div>
-              <button
-                type="button"
-                className="refresh-button"
-                onClick={() => void refresh()}
-                disabled={checking}
+              <section
+                className="welcome-panel"
+                aria-labelledby="welcome-title"
               >
-                <span aria-hidden="true">↻</span>
-                {checking ? 'Checking…' : 'Check again'}
-              </button>
-            </div>
-            <div
-              className="service-list"
-              aria-live="polite"
-              aria-busy={checking}
-            >
-              <ServiceStatus
-                label="API service"
-                description="Connection to the application server"
-                status={status.api}
-              />
-              <ServiceStatus
-                label="Database"
-                description="Connection to the garage database"
-                status={status.database}
-              />
-            </div>
-            <div className="connection-footer">
-              <p>
-                {checking
-                  ? 'Checking the latest service connection…'
-                  : connected
-                    ? 'All services are connected. The foundation is ready for the next module.'
-                    : 'A service is unavailable. Start the API and MongoDB, then check again.'}
-              </p>
-              {checkedAt && !checking && (
-                <span>
-                  Checked{' '}
-                  {checkedAt.toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </span>
-              )}
-            </div>
-          </section>
-
-          <section className="modules-section" aria-labelledby="modules-title">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">WHAT COMES NEXT</p>
-                <h2 id="modules-title">Your garage toolkit</h2>
-              </div>
-              <span className="muted-label">5 planned modules</span>
-            </div>
-            <div className="module-grid">
-              {modules.map((module) => (
-                <article className="module-card" key={module.name}>
-                  <div className="module-card-top">
-                    <span>{module.number}</span>
-                    <span className="planned-label">Planned</span>
+                <div className="welcome-copy">
+                  <span className="panel-kicker">BUILDING THE BASICS</span>
+                  <h2 id="welcome-title">
+                    Good service starts
+                    <br />
+                    with a solid foundation.
+                  </h2>
+                  <p>
+                    The workspace is taking shape. Check the service connection
+                    below before adding your first garage records.
+                  </p>
+                  <a className="text-link" href="#connections">
+                    View service connection <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+                <div className="workshop-art" aria-hidden="true">
+                  <div className="orbit orbit-one" />
+                  <div className="orbit orbit-two" />
+                  <div className="art-center">
+                    g<span>.</span>
                   </div>
-                  <h3>{module.name}</h3>
-                  <p>{module.text}</p>
-                </article>
-              ))}
-            </div>
-          </section>
+                  <span className="art-label">READY FOR WHAT'S NEXT</span>
+                </div>
+              </section>
+
+              <section
+                className="connection-panel"
+                id="connections"
+                aria-labelledby="connection-title"
+              >
+                <div className="section-heading">
+                  <div>
+                    <p className="eyebrow">LIVE CONNECTION</p>
+                    <h2 id="connection-title">Service status</h2>
+                  </div>
+                  <button
+                    type="button"
+                    className="refresh-button"
+                    onClick={() => void refresh()}
+                    disabled={checking}
+                  >
+                    <span aria-hidden="true">↻</span>
+                    {checking ? 'Checking…' : 'Check again'}
+                  </button>
+                </div>
+                <div
+                  className="service-list"
+                  aria-live="polite"
+                  aria-busy={checking}
+                >
+                  <ServiceStatus
+                    label="API service"
+                    description="Connection to the application server"
+                    status={status.api}
+                  />
+                  <ServiceStatus
+                    label="Database"
+                    description="Connection to the garage database"
+                    status={status.database}
+                  />
+                </div>
+                <div className="connection-footer">
+                  <p>
+                    {checking
+                      ? 'Checking the latest service connection…'
+                      : connected
+                        ? 'All services are connected. The foundation is ready for the next module.'
+                        : 'A service is unavailable. Start the API and MongoDB, then check again.'}
+                  </p>
+                  {checkedAt && !checking && (
+                    <span>
+                      Checked{' '}
+                      {checkedAt.toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  )}
+                </div>
+              </section>
+
+              <section
+                className="modules-section"
+                aria-labelledby="modules-title"
+              >
+                <div className="section-heading">
+                  <div>
+                    <p className="eyebrow">WHAT COMES NEXT</p>
+                    <h2 id="modules-title">Your garage toolkit</h2>
+                  </div>
+                  <span className="muted-label">4 planned modules</span>
+                </div>
+                <div className="module-grid">
+                  {modules.map((module) => (
+                    <article className="module-card" key={module.name}>
+                      <div className="module-card-top">
+                        <span>{module.number}</span>
+                        <span className="planned-label">
+                          {module.number === '01'
+                            ? canManageCustomers
+                              ? 'Available'
+                              : 'Restricted'
+                            : 'Planned'}
+                        </span>
+                      </div>
+                      <h3>
+                        {module.number === '01' && canManageCustomers ? (
+                          <a href="#/customers">
+                            {user.role === 'customer'
+                              ? 'My profile'
+                              : module.name}
+                          </a>
+                        ) : (
+                          module.name
+                        )}
+                      </h3>
+                      <p>{module.text}</p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            </>
+          )}
           <footer className="page-footer">
             <span>Garage Management System</span>
             <span>Built for a better workshop day.</span>
