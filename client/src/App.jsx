@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import ServiceStatus from './components/ServiceStatus.jsx';
 import AccountMenu from './features/auth/AccountMenu.jsx';
 import { useAuth } from './features/auth/context.js';
+import AppointmentsPage from './features/appointments/AppointmentsPage.jsx';
 import VehiclesPage from './features/vehicles/VehiclesPage.jsx';
 import CustomersPage from './features/customers/CustomersPage.jsx';
 import { api } from './lib/api.js';
@@ -39,7 +40,9 @@ const initial = { api: 'checking', database: 'checking' };
 export default function App() {
   const { user } = useAuth();
   const route = () =>
-    ['#/customers', '#/vehicles'].includes(window.location.hash)
+    ['#/customers', '#/vehicles', '#/appointments'].includes(
+      window.location.hash,
+    )
       ? window.location.hash.slice(2)
       : 'overview';
   const [view, setView] = useState(route);
@@ -84,7 +87,7 @@ export default function App() {
   useEffect(() => {
     const navigate = () => {
       if (
-        !['#/customers', '#/vehicles', '#/overview'].includes(
+        !['#/customers', '#/vehicles', '#/appointments', '#/overview'].includes(
           window.location.hash,
         )
       )
@@ -142,10 +145,19 @@ export default function App() {
               {user.role === 'customer' ? 'My vehicles' : 'Vehicles'}
             </a>
           )}
+          {canManageCustomers && (
+            <a
+              className={view === 'appointments' ? 'nav-active' : 'nav-idle'}
+              href="#/appointments"
+              aria-current={view === 'appointments' ? 'page' : undefined}
+            >
+              <span aria-hidden="true">◷</span>Appointments
+            </a>
+          )}
         </nav>
         <p className="nav-label modules-label">PLANNED MODULES</p>
         <ul className="module-nav">
-          {modules.slice(2).map((module) => (
+          {modules.slice(3).map((module) => (
             <li key={module.name}>
               <span className="nav-number">{module.number}</span>
               {module.name}
@@ -171,7 +183,9 @@ export default function App() {
                   : 'Customers'
                 : view === 'vehicles'
                   ? 'Vehicles'
-                  : 'Overview'}
+                  : view === 'appointments'
+                    ? 'Appointments'
+                    : 'Overview'}
             </strong>
           </span>
           <div className="topbar-right">
@@ -180,7 +194,9 @@ export default function App() {
           </div>
         </header>
         <main id="main">
-          {view === 'vehicles' ? (
+          {view === 'appointments' ? (
+            <AppointmentsPage />
+          ) : view === 'vehicles' ? (
             <VehiclesPage />
           ) : view === 'customers' ? (
             <CustomersPage />
@@ -293,7 +309,7 @@ export default function App() {
                     <p className="eyebrow">WHAT COMES NEXT</p>
                     <h2 id="modules-title">Your garage toolkit</h2>
                   </div>
-                  <span className="muted-label">3 planned modules</span>
+                  <span className="muted-label">2 planned modules</span>
                 </div>
                 <div className="module-grid">
                   {modules.map((module) => (
@@ -301,7 +317,7 @@ export default function App() {
                       <div className="module-card-top">
                         <span>{module.number}</span>
                         <span className="planned-label">
-                          {['01', '02'].includes(module.number)
+                          {['01', '02', '03'].includes(module.number)
                             ? canManageCustomers
                               ? 'Available'
                               : 'Restricted'
@@ -309,13 +325,15 @@ export default function App() {
                         </span>
                       </div>
                       <h3>
-                        {['01', '02'].includes(module.number) &&
+                        {['01', '02', '03'].includes(module.number) &&
                         canManageCustomers ? (
                           <a
                             href={
                               module.number === '01'
                                 ? '#/customers'
-                                : '#/vehicles'
+                                : module.number === '02'
+                                  ? '#/vehicles'
+                                  : '#/appointments'
                             }
                           >
                             {user.role === 'customer' && module.number === '01'
