@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
 import { createAuthModule } from './modules/auth/index.js';
+import { createVehicleModule } from './modules/vehicles/index.js';
 import { createCustomerModule } from './modules/customers/index.js';
 import {
   checkDatabase,
@@ -21,12 +22,15 @@ async function start() {
     },
   });
   await customers.store.initialize();
+  const vehicles = createVehicleModule();
+  await vehicles.store.initialize();
   const app = createApp({
     checkDatabase,
     middleware: authentication.middleware,
     routes: [
       { path: '/auth', router: authentication.router },
       { path: '/customers', router: customers.router },
+      { path: '/vehicles', router: vehicles.router },
     ],
   });
   // #9 can subscribe to authentication.auth.events and revalidate every socket

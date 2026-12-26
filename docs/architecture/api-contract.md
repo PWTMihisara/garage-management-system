@@ -1,6 +1,6 @@
 # HTTP API, authorization and event contract
 
-Status: health/readiness, authentication and customer routes are implemented.
+Status: health/readiness, authentication, customer and vehicle routes are implemented.
 Other routes and WebSocket delivery remain proposed integration contracts.
 Base path: `/api/v1`. Use JSON and same-origin requests with session cookies.
 
@@ -85,6 +85,18 @@ Customer lists accept `page`, `limit`, literal `search` (name/email/phone) and
 admin-only `includeArchived=true`. Detail reads accept only `includeArchived`.
 Unknown fields/filters are rejected. See [customer management](../modules/customers.md)
 for archive checks and the transaction lock required by dependent writers.
+
+Vehicle registration is normalized to uppercase with whitespace/hyphens removed
+(3–20 ASCII letters/digits). The unique index includes archived vehicles. Admin
+creation requires a valid active `customerId`; customer creation derives ownership
+from the signed-in account and rejects a submitted `customerId`. PATCH cannot
+transfer ownership. `year: null` clears the optional year. Vehicle lists accept
+`page`, `limit`, literal `search` (registration/make/model), admin-only `customerId`
+and admin-only `includeArchived=true`. Assigned mechanics can read vehicle details
+and only their assigned jobs in `/vehicles/:id/jobs`, but cannot list or mutate
+vehicles. Vehicle history retains archived jobs and hides internal notes and
+mechanic IDs from customers. See [vehicles](../modules/vehicles.md) for the shared
+transaction lock that future booking/job writers must use.
 
 ## Supporting routes
 
