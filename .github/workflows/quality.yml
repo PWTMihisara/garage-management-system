@@ -17,17 +17,6 @@ jobs:
     timeout-minutes: 15
     env:
       HUSKY: '0'
-      MONGODB_URI: mongodb://127.0.0.1:27017/garage_test
-    services:
-      mongodb:
-        image: mongo:7
-        ports:
-          - 27017:27017
-        options: >-
-          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -36,13 +25,49 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Install checker dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --ignore-scripts
-          else
-            npm install --ignore-scripts
-            echo "::notice::Foundation setup must commit the generated package-lock.json; npm ci is used once present."
-          fi
+        run: npm ci --ignore-scripts
       - run: npm run check
-      - name: Check application packages when introduced
+      - name: Test applications and build client
         run: node scripts/check-apps.cjs
+  database:
+    name: MongoDB integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HUSKY: '0'
+      MONGODB_URI: mongodb://127.0.0.1:27017/garage_test?replicaSet=rs0&directConnection=true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+      - name: Install server dependencies
+        run: npm --prefix server ci --ignore-scripts
+      - name: Start single-node MongoDB replica set
+        run: |
+          docker run --detach --name garage-ci-mongo --publish 127.0.0.1:27017:27017 mongo:7.0 mongod --replSet rs0 --bind_ip_all
+          ready=false
+          for attempt in {1..30}; do
+            if docker exec garage-ci-mongo mongosh --quiet --eval 'quit(db.adminCommand({ ping: 1 }).ok ? 0 : 1)' >/dev/null 2>&1; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != true ]; then
+            docker logs garage-ci-mongo
+            exit 1
+          fi
+          docker exec garage-ci-mongo mongosh --quiet --eval 'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] })'
+          for attempt in {1..30}; do
+            if docker exec garage-ci-mongo mongosh --quiet --eval 'quit(db.adminCommand({ hello: 1 }).isWritablePrimary ? 0 : 1)' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs garage-ci-mongo
+          exit 1
+      - name: Run MongoDB integration tests
+        run: npm --prefix server run test:db

@@ -18,10 +18,7 @@ function run(args, cwd) {
 
 for (const directory of ['client', 'server']) {
   if (!existsSync(`${directory}/package.json`)) {
-    console.log(
-      `${directory}: not implemented yet; no application test/build result is claimed.`,
-    );
-    continue;
+    throw new Error(`${directory}: package.json is required for CI.`);
   }
   if (!existsSync(`${directory}/package-lock.json`)) {
     throw new Error(
