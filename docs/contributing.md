@@ -46,12 +46,25 @@ if the team chooses TypeScript, add the parser and a real type-check script firs
 
 ## GitHub checks and limitations
 
-`Code quality` runs on PRs and pushes to `main` and `dev`. Node.js 22 and a MongoDB 7 service
-are available. Integration tests should use `MONGODB_URI`. Application packages
-need their own committed `package-lock.json` and `test` script, and the client
-also needs `build`. Test scripts must terminate in CI (no watch mode). Application
-checks explicitly report modules not implemented yet instead of claiming a pass
-for nonexistent tests. This setup provides CI; deployment is a later project task.
+`Code quality` runs on PRs and pushes to `main` and `dev`. Its `Code quality` job
+installs the committed root, client and server lockfiles with `npm ci`, runs the
+repository checks and both application test suites, then builds the client. The
+client and server packages and their lockfiles are required. Test scripts must
+terminate in CI (no watch mode).
+
+The separate `MongoDB integration` job starts MongoDB 7 as a single-node replica
+set, waits for a writable primary, and runs `npm run test:db` against
+`127.0.0.1:27017` with an explicit replica-set connection string. Transactions
+in the application integration tests require this replica set; a standalone
+MongoDB service is insufficient. Both jobs use read-only checkout credentials
+and do not receive repository write permissions or application secrets. A job
+failure remains visible but is not a merge block until branch protection requires
+it. This setup provides CI; deployment is a later project task.
+
+Local verification on 2026-12-29: `npm run check` passed repository hygiene,
+ESLint, Prettier, and all 20 contribution-policy tests; the workflow YAML parsed
+successfully. The new MongoDB CI job still needs a GitHub Actions run on its PR
+before it can be reported as passing.
 
 `Target branch contribution policy` checks GitHub PR authors and current GitHub
 issue assignees, not forgeable commit-author text. Its check is named
@@ -101,8 +114,9 @@ configure a ruleset or branch protection for both `main` and `dev` where your pl
 
 - Require a pull request before merging, at least one approval, and code-owner review.
 - Dismiss stale approvals and require review of the latest changes.
-- Require `Code quality` and `Issue ownership and scope (target branch)` checks to pass, and require
-  the branch to be current with its target branch.
+- Require `Code quality`, `MongoDB integration`, and
+  `Issue ownership and scope (target branch)` checks to pass, and require the
+  branch to be current with its target branch.
 - Require conversation resolution; disallow force pushes and branch deletion.
 - Configure appropriate push restrictions and bypass permissions for the leader.
 
