@@ -92,6 +92,22 @@ export function createMongoJobStore(connection = mongoose.connection) {
       return { items, total };
     },
     findById: readable,
+    async realtimeAudience(id) {
+      const job = await Job.findById(id).select('vehicleId mechanicId').lean();
+      if (!job) return null;
+      const vehicle = await Vehicle.findById(job.vehicleId)
+        .select('customerId')
+        .lean();
+      if (!vehicle) return null;
+      const customer = await Customer.findById(vehicle.customerId)
+        .select('_id archivedAt')
+        .lean();
+      if (!customer || customer.archivedAt) return null;
+      return {
+        customerId: String(customer._id),
+        mechanicId: String(job.mechanicId),
+      };
+    },
     async create(actor, values) {
       return connection.transaction(async (session) => {
         await lockActor(actor, session);

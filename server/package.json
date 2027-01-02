@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
     "start": "node --env-file-if-exists=.env src/index.js",
-    "test": "node --test tests/*.test.js tests/auth/*.test.js tests/auth/unit/*.test.js tests/customers/*.test.js tests/customers/unit/*.test.js tests/vehicles/*.test.js tests/vehicles/unit/*.test.js tests/appointments/*.test.js tests/appointments/unit/*.test.js tests/jobs/*.test.js tests/jobs/unit/*.test.js",
+    "test": "node --test tests/*.test.js tests/auth/*.test.js tests/auth/unit/*.test.js tests/customers/*.test.js tests/customers/unit/*.test.js tests/vehicles/*.test.js tests/vehicles/unit/*.test.js tests/appointments/*.test.js tests/appointments/unit/*.test.js tests/jobs/*.test.js tests/jobs/unit/*.test.js tests/realtime/*.test.js",
+    "test:realtime": "node --test tests/realtime/*.test.js",
     "test:auth:unit": "node --test tests/auth/unit/*.test.js",
     "test:customers:unit": "node --test tests/customers/unit/*.test.js",
     "test:db": "node --env-file-if-exists=.env --test tests/integration/*.test.js tests/jobs/integration.test.js",
@@ -19,6 +20,10 @@
   },
   "dependencies": {
     "express": "5.3.0",
-    "mongoose": "9.13.6"
+    "mongoose": "9.13.6",
+    "socket.io": "4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "4.8.4"
   }
 }

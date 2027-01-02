@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import { AuthError, unauthenticated } from '../auth/errors.js';
 import { jobNotFound } from './errors.js';
 import { planJobChange, assertCanArchive } from './rules.js';
@@ -52,7 +53,9 @@ function queryOptions(actor, query, mode) {
 }
 
 export function createJobService({ store }) {
+  const events = new EventEmitter();
   return {
+    events,
     async list(actor, query) {
       principal(actor);
       const options = queryOptions(actor, query);
@@ -84,10 +87,22 @@ export function createJobService({ store }) {
       const current = await store.findById(actor, jobId, {});
       if (!current) throw jobNotFound();
       const fields = planJobChange(current, actor, changes);
-      return jobResponse(
-        await store.change(actor, jobId, changes.expectedVersion, fields),
-        actor.role,
+      const updated = await store.change(
+        actor,
+        jobId,
+        changes.expectedVersion,
+        fields,
       );
+      if (String(updated.mechanicId) !== String(current.mechanicId))
+        events.emit('assignmentChanged', { jobId });
+      if (updated.status !== current.status)
+        events.emit('statusUpdated', {
+          jobId,
+          status: updated.status,
+          version: updated.version,
+          updatedAt: iso(updated.updatedAt),
+        });
+      return jobResponse(updated, actor.role);
     },
     async archive(actor, id, body) {
       principal(actor, ['admin']);
