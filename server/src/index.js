@@ -6,6 +6,7 @@ import { createAppointmentModule } from './modules/appointments/index.js';
 import { createVehicleModule } from './modules/vehicles/index.js';
 import { createCustomerModule } from './modules/customers/index.js';
 import { createJobModule } from './modules/jobs/index.js';
+import { attachRealtime } from './realtime/index.js';
 import {
   checkDatabase,
   connectDatabase,
@@ -42,6 +43,11 @@ async function start() {
     ],
   });
   const server = createServer(app);
+  const realtime = attachRealtime(server, {
+    authentication: authentication.auth,
+    jobs,
+    config,
+  });
   server.on('error', () => {
     console.error(
       'HTTP server failed. Check HOST, PORT and port availability.',
@@ -58,12 +64,11 @@ async function start() {
     stopping = true;
     const deadline = setTimeout(() => process.exit(1), 10000);
     deadline.unref();
-    server.close(() => {
-      void disconnectDatabase()
-        .then(() => process.exit(0))
-        .catch(() => process.exit(1));
-    });
-    server.closeIdleConnections();
+    void realtime
+      .close()
+      .then(() => disconnectDatabase())
+      .then(() => process.exit(0))
+      .catch(() => process.exit(1));
   }
   process.once('SIGINT', shutdown);
   process.once('SIGTERM', shutdown);

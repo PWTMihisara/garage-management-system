@@ -1,5 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../auth/context.js';
+import {
+  applyJobStatusEvent,
+  bindJobRealtime,
+  createRealtimeClient,
+} from '../../realtime/client.js';
 import { createJobApi } from './api.js';
 import '../customers/customers.css';
 import './jobs.css';
@@ -243,6 +248,104 @@ export default function JobsPage() {
     mechanicId: '',
     summary: '',
   });
+  const resultRef = useRef(result);
+  const selectedRef = useRef(selected);
+  const realtimeRef = useRef(null);
+  const statusEventsRef = useRef(new Map());
+  const queryRef = useRef(query);
+  resultRef.current = result;
+  selectedRef.current = selected;
+  queryRef.current = query;
+
+  useEffect(() => {
+    let disposed = false;
+    let socket;
+    let unbind;
+    const connect = async () => {
+      try {
+        socket = await createRealtimeClient({ request });
+        if (disposed) {
+          socket.disconnect();
+          return;
+        }
+        realtimeRef.current = socket;
+        const onStatus = (event) => {
+          const previous = statusEventsRef.current.get(event.jobId);
+          if (previous && previous.version >= event.version) return;
+          statusEventsRef.current.set(event.jobId, event);
+          const current = resultRef.current.data.find(
+            (job) => job.id === event.jobId,
+          );
+          if (
+            queryRef.current.status &&
+            queryRef.current.status !== event.status
+          )
+            setReload((value) => value + 1);
+          if (!current) {
+            setReload((value) => value + 1);
+            return;
+          }
+          const applied = applyJobStatusEvent(current, event);
+          if (applied.kind === 'refresh') {
+            setReload((value) => value + 1);
+            if (selectedRef.current?.id === event.jobId)
+              void api
+                .get(event.jobId)
+                .then(setSelected)
+                .catch(() => {});
+            return;
+          }
+          if (applied.kind !== 'updated') return;
+          setResult((value) => ({
+            ...value,
+            data: value.data.map((job) =>
+              job.id === event.jobId ? applied.job : job,
+            ),
+          }));
+          if (selectedRef.current?.id === event.jobId)
+            void api
+              .get(event.jobId)
+              .then(setSelected)
+              .catch(() => {});
+        };
+        const onRevoked = ({ jobId }) => {
+          statusEventsRef.current.delete(jobId);
+          setResult((value) => ({
+            ...value,
+            data: value.data.filter((job) => job.id !== jobId),
+          }));
+          if (selectedRef.current?.id === jobId) setSelected(null);
+          setReload((value) => value + 1);
+        };
+        unbind = bindJobRealtime(socket, {
+          getVisibleJobs: () => resultRef.current.data,
+          onReconnect: () => setReload((value) => value + 1),
+          onStatus,
+          onRevoked,
+        });
+        if (socket.connected) {
+          setReload((value) => value + 1);
+          for (const job of resultRef.current.data)
+            socket.emit('job:subscribe', { jobId: job.id });
+        }
+      } catch {
+        // The HTTP job view remains usable when realtime is unavailable.
+      }
+    };
+    void connect();
+    return () => {
+      disposed = true;
+      unbind?.();
+      realtimeRef.current = null;
+      socket?.disconnect();
+    };
+  }, [api, request]);
+
+  useEffect(() => {
+    if (!realtimeRef.current?.connected) return;
+    for (const job of result.data)
+      realtimeRef.current.emit('job:subscribe', { jobId: job.id });
+  }, [result]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -251,7 +354,22 @@ export default function JobsPage() {
     api
       .list(query, controller.signal)
       .then((data) => {
-        if (!controller.signal.aborted) setResult(data);
+        if (!controller.signal.aborted) {
+          setResult({
+            ...data,
+            data: data.data.map((job) => {
+              const event = statusEventsRef.current.get(job.id);
+              return event && event.version > job.version
+                ? {
+                    ...job,
+                    status: event.status,
+                    version: event.version,
+                    updatedAt: event.updatedAt,
+                  }
+                : job;
+            }),
+          });
+        }
       })
       .catch((failure) => {
         if (!controller.signal.aborted) setError(failure.message);
