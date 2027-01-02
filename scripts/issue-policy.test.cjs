@@ -29,6 +29,29 @@ test('extracts unique local closing references and ignores examples/comments', (
 });
 test('accepts the assigned member and their module', () =>
   assert.deepEqual(evaluate(input()), []));
+test('repair job owner may integrate only the approved shared entry points', () => {
+  const jobInput = input({
+    author: 'ItsTharu',
+    body: 'Closes #4',
+    issues: [{ number: 4, state: 'open', assignees: [{ login: 'ItsTharu' }] }],
+    policy: require('../.github/issue-scopes.json'),
+    files: [
+      { filename: 'client/package.json' },
+      { filename: 'client/src/App.jsx' },
+      { filename: 'server/package.json' },
+      { filename: 'server/src/index.js' },
+      { filename: 'server/tests/jobs/integration/jobs.test.js' },
+    ],
+  });
+  assert.deepEqual(evaluate(jobInput), []);
+  assert.match(
+    evaluate({
+      ...jobInput,
+      files: [{ filename: 'client/src/main.jsx' }],
+    }).join(' '),
+    /Outside assigned scope/,
+  );
+});
 test('compares usernames case-insensitively', () =>
   assert.deepEqual(evaluate(input({ author: 'MEMBER' })), []));
 test('rejects a missing issue link', () =>
