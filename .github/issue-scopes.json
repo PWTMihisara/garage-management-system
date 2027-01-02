@@ -27,7 +27,11 @@
       "server/src/modules/jobs/",
       "client/tests/jobs/",
       "server/tests/jobs/",
-      "docs/modules/jobs.md"
+      "docs/modules/jobs.md",
+      "client/package.json",
+      "client/src/App.jsx",
+      "server/package.json",
+      "server/src/index.js"
     ],
     "5": [
       "client/src/features/parts/",
