@@ -1,0 +1,58 @@
+.job-create,
+.job-editor {
+  display: grid;
+  gap: 14px;
+}
+
+.job-create {
+  margin-bottom: 20px;
+}
+
+.job-create label,
+.job-editor label,
+.job-filter {
+  display: grid;
+  gap: 6px;
+  color: #52645d;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.job-create select,
+.job-create textarea,
+.job-editor select,
+.job-editor textarea,
+.job-filter select {
+  width: 100%;
+  border: 1px solid #dce3d7;
+  border-radius: 5px;
+  padding: 10px;
+  color: #263b35;
+  background: #fff;
+  font: inherit;
+}
+
+.job-create textarea,
+.job-editor textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.job-picker-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: #6b7b74;
+  font-size: 12px;
+}
+
+.job-editor h3 {
+  margin: 0;
+  color: #263b35;
+}
+
+.job-editor p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
