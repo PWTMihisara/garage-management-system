@@ -52,6 +52,30 @@ test('repair job owner may integrate only the approved shared entry points', () 
     /Outside assigned scope/,
   );
 });
+test('realtime owner may integrate only the approved shared entry points', () => {
+  const realtimeInput = input({
+    author: 'ItsTharu',
+    body: 'Closes #9',
+    issues: [{ number: 9, state: 'open', assignees: [{ login: 'ItsTharu' }] }],
+    policy: require('../.github/issue-scopes.json'),
+    files: [
+      { filename: 'client/package.json' },
+      { filename: 'client/package-lock.json' },
+      { filename: 'server/package.json' },
+      { filename: 'server/package-lock.json' },
+      { filename: 'server/src/index.js' },
+      { filename: 'server/src/realtime/index.js' },
+    ],
+  });
+  assert.deepEqual(evaluate(realtimeInput), []);
+  assert.match(
+    evaluate({
+      ...realtimeInput,
+      files: [{ filename: 'client/src/App.jsx' }],
+    }).join(' '),
+    /Outside assigned scope/,
+  );
+});
 test('compares usernames case-insensitively', () =>
   assert.deepEqual(evaluate(input({ author: 'MEMBER' })), []));
 test('rejects a missing issue link', () =>
