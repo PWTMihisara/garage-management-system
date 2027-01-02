@@ -221,11 +221,14 @@ export default function JobsPage() {
     includeArchived: false,
   });
   const [result, setResult] = useState(emptyResult);
-  const [options, setOptions] = useState({
-    vehicles: [],
-    mechanics: [],
-    appointments: [],
-  });
+  const [vehiclesResult, setVehiclesResult] = useState(emptyResult);
+  const [appointmentResult, setAppointmentResult] = useState(emptyResult);
+  const [mechanics, setMechanics] = useState([]);
+  const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const [selectedAppointment, setSelectedAppointment] = useState(null);
+  const [vehicleSearch, setVehicleSearch] = useState('');
+  const [vehiclePage, setVehiclePage] = useState(1);
+  const [appointmentPage, setAppointmentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
@@ -233,6 +236,7 @@ export default function JobsPage() {
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [createError, setCreateError] = useState('');
+  const [optionError, setOptionError] = useState('');
   const [form, setForm] = useState({
     vehicleId: '',
     appointmentId: '',
@@ -262,21 +266,60 @@ export default function JobsPage() {
     if (user.role !== 'admin') return undefined;
     const controller = new AbortController();
     api
-      .options(controller.signal)
+      .mechanics(controller.signal)
       .then((value) => {
         if (controller.signal.aborted) return;
-        setOptions(value);
+        setMechanics(value);
         setForm((current) => ({
           ...current,
-          vehicleId: current.vehicleId || value.vehicles[0]?.id || '',
-          mechanicId: current.mechanicId || value.mechanics[0]?.id || '',
+          mechanicId: current.mechanicId || value[0]?.id || '',
         }));
       })
       .catch((failure) => {
-        if (!controller.signal.aborted) setCreateError(failure.message);
+        if (!controller.signal.aborted) setOptionError(failure.message);
       });
     return () => controller.abort();
   }, [api, user.role]);
+
+  useEffect(() => {
+    if (user.role !== 'admin') return undefined;
+    const controller = new AbortController();
+    api
+      .vehicles({ page: vehiclePage, search: vehicleSearch }, controller.signal)
+      .then((value) => {
+        if (controller.signal.aborted) return;
+        setVehiclesResult(value);
+        if (value.data.length) {
+          setSelectedVehicle((current) => current || value.data[0]);
+          setForm((current) => ({
+            ...current,
+            vehicleId: current.vehicleId || value.data[0].id,
+          }));
+        }
+      })
+      .catch((failure) => {
+        if (!controller.signal.aborted) setOptionError(failure.message);
+      });
+    return () => controller.abort();
+  }, [api, user.role, vehiclePage, vehicleSearch]);
+
+  useEffect(() => {
+    if (user.role !== 'admin') return undefined;
+    if (!form.vehicleId) {
+      setAppointmentResult(emptyResult);
+      return undefined;
+    }
+    const controller = new AbortController();
+    api
+      .appointments(form.vehicleId, appointmentPage, controller.signal)
+      .then((value) => {
+        if (!controller.signal.aborted) setAppointmentResult(value);
+      })
+      .catch((failure) => {
+        if (!controller.signal.aborted) setOptionError(failure.message);
+      });
+    return () => controller.abort();
+  }, [api, user.role, form.vehicleId, appointmentPage]);
 
   async function open(id) {
     setSelected(null);
@@ -313,6 +356,16 @@ export default function JobsPage() {
   }
 
   const pages = Math.max(1, Math.ceil(result.meta.total / query.limit));
+  const vehiclePages = Math.max(1, Math.ceil(vehiclesResult.meta.total / 10));
+  const appointmentPages = Math.max(
+    1,
+    Math.ceil(appointmentResult.meta.total / 10),
+  );
+  const vehicleOptions =
+    selectedVehicle &&
+    !vehiclesResult.data.some((vehicle) => vehicle.id === selectedVehicle.id)
+      ? [selectedVehicle, ...vehiclesResult.data]
+      : vehiclesResult.data;
   return (
     <>
       <div className="page-heading">
@@ -343,49 +396,119 @@ export default function JobsPage() {
         >
           <h2>New repair job</h2>
           <label>
+            Search vehicles
+            <input
+              type="search"
+              value={vehicleSearch}
+              onChange={(event) => {
+                setVehicleSearch(event.target.value);
+                setVehiclePage(1);
+              }}
+              placeholder="Registration, make or model"
+            />
+          </label>
+          <label>
             Vehicle
             <select
               value={form.vehicleId}
               required
-              onChange={(event) =>
+              onChange={(event) => {
+                const vehicle = vehicleOptions.find(
+                  (item) => item.id === event.target.value,
+                );
+                setSelectedVehicle(vehicle || null);
+                setSelectedAppointment(null);
                 setForm((value) => ({
                   ...value,
                   vehicleId: event.target.value,
                   appointmentId: '',
-                }))
-              }
+                }));
+                setAppointmentPage(1);
+              }}
             >
-              {options.vehicles.map((vehicle) => (
+              {vehicleOptions.map((vehicle) => (
                 <option key={vehicle.id} value={vehicle.id}>
                   {vehicle.registrationNumber} · {vehicle.make} {vehicle.model}
                 </option>
               ))}
             </select>
           </label>
+          <div className="job-picker-pagination">
+            <span>
+              {vehiclesResult.meta.total} vehicles · Page {vehiclePage} of{' '}
+              {vehiclePages}
+            </span>
+            <button
+              className="customer-secondary"
+              type="button"
+              disabled={vehiclePage <= 1}
+              onClick={() => setVehiclePage((page) => page - 1)}
+            >
+              Previous vehicles
+            </button>
+            <button
+              className="customer-secondary"
+              type="button"
+              disabled={vehiclePage >= vehiclePages}
+              onClick={() => setVehiclePage((page) => page + 1)}
+            >
+              More vehicles
+            </button>
+          </div>
           <label>
             Confirmed appointment (optional)
             <select
               value={form.appointmentId}
               onChange={(event) => {
                 const appointmentId = event.target.value;
-                const appointment = options.appointments.find(
+                const appointment = appointmentResult.data.find(
                   (item) => item.id === appointmentId,
                 );
+                setSelectedAppointment(appointment || null);
                 setForm((value) => ({
                   ...value,
                   appointmentId,
-                  ...(appointment ? { vehicleId: appointment.vehicleId } : {}),
                 }));
               }}
             >
               <option value="">Walk-in / no appointment</option>
-              {options.appointments.map((appointment) => (
+              {(selectedAppointment?.vehicleId === form.vehicleId &&
+              !appointmentResult.data.some(
+                (item) => item.id === selectedAppointment.id,
+              )
+                ? [selectedAppointment, ...appointmentResult.data]
+                : appointmentResult.data
+              ).map((appointment) => (
                 <option key={appointment.id} value={appointment.id}>
                   {appointment.serviceDescription} · {appointment.id}
                 </option>
               ))}
             </select>
           </label>
+          {appointmentResult.meta.total > 10 && (
+            <div className="job-picker-pagination">
+              <span>
+                {appointmentResult.meta.total} confirmed appointments · Page{' '}
+                {appointmentPage} of {appointmentPages}
+              </span>
+              <button
+                className="customer-secondary"
+                type="button"
+                disabled={appointmentPage <= 1}
+                onClick={() => setAppointmentPage((page) => page - 1)}
+              >
+                Previous appointments
+              </button>
+              <button
+                className="customer-secondary"
+                type="button"
+                disabled={appointmentPage >= appointmentPages}
+                onClick={() => setAppointmentPage((page) => page + 1)}
+              >
+                More appointments
+              </button>
+            </div>
+          )}
           <label>
             Assigned mechanic
             <select
@@ -398,13 +521,18 @@ export default function JobsPage() {
                 }))
               }
             >
-              {options.mechanics.map((mechanic) => (
+              {mechanics.map((mechanic) => (
                 <option key={mechanic.id} value={mechanic.id}>
                   {mechanic.displayName}
                 </option>
               ))}
             </select>
           </label>
+          {optionError && (
+            <p className="customer-error" role="alert">
+              {optionError}
+            </p>
+          )}
           <label>
             Job summary
             <textarea
@@ -424,9 +552,7 @@ export default function JobsPage() {
           <button
             className="customer-primary"
             type="submit"
-            disabled={
-              saving || !options.vehicles.length || !options.mechanics.length
-            }
+            disabled={saving || !form.vehicleId || !mechanics.length}
           >
             {saving ? 'Creating…' : 'Create job'}
           </button>
@@ -568,7 +694,7 @@ export default function JobsPage() {
               job={selected}
               api={api}
               user={user}
-              options={options}
+              options={{ mechanics }}
               onSaved={async () => {
                 await open(selected.id);
                 setReload((value) => value + 1);

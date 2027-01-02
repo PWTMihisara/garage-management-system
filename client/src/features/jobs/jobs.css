@@ -38,6 +38,15 @@
   resize: vertical;
 }
 
+.job-picker-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: #6b7b74;
+  font-size: 12px;
+}
+
 .job-editor h3 {
   margin: 0;
   color: #263b35;

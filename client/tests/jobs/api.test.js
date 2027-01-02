@@ -34,25 +34,39 @@ test('job API scopes list options and uses versioned writes', async () => {
   await assert.rejects(api.get('../foreign'), TypeError);
 });
 
-test('admin form options load vehicles, active mechanics and confirmed appointments', async () => {
+test('admin pickers paginate vehicles and appointments filtered to the selected vehicle', async () => {
   const calls = [];
   const api = createJobApi(async (path, options) => {
     calls.push({ path, options });
     if (path.startsWith('/vehicles')) return { data: [{ id }] };
     if (path === '/auth/mechanics')
       return { data: [{ id, displayName: 'Mechanic' }] };
-    return { data: [{ id, status: 'confirmed' }] };
+    return {
+      data: [{ id, vehicleId: id, status: 'confirmed' }],
+      meta: { total: 11 },
+    };
   });
-  const result = await api.options();
+  const controller = new AbortController();
+  const vehicles = await api.vehicles(
+    { page: 12, search: 'ABC' },
+    controller.signal,
+  );
+  const mechanics = await api.mechanics(controller.signal);
+  const appointments = await api.appointments(id, 2, controller.signal);
   assert.deepEqual(
     calls.map((call) => call.path),
     [
-      '/vehicles?limit=100',
+      '/vehicles?page=12&limit=10&search=ABC',
       '/auth/mechanics',
-      '/appointments?limit=100&status=confirmed',
+      `/appointments?page=2&limit=10&status=confirmed&vehicleId=${id}`,
     ],
   );
-  assert.equal(result.vehicles[0].id, id);
-  assert.equal(result.mechanics[0].displayName, 'Mechanic');
-  assert.equal(result.appointments[0].status, 'confirmed');
+  assert.equal(
+    calls.every((call) => call.options.signal === controller.signal),
+    true,
+  );
+  assert.equal(vehicles.data[0].id, id);
+  assert.equal(mechanics[0].displayName, 'Mechanic');
+  assert.equal(appointments.data[0].status, 'confirmed');
+  assert.equal(appointments.meta.total, 11);
 });

@@ -44,3 +44,7 @@ records the server authorizes for the current user. Administrators can create,
 assign, reassign and archive eligible jobs; assigned mechanics can update
 progress and notes. Customers see the status, summary and customer note without
 internal workshop fields.
+
+The administrator creation form searches and paginates vehicle records. After a
+vehicle is selected, confirmed appointments are filtered to that vehicle and
+paginated separately, including records beyond the first page.

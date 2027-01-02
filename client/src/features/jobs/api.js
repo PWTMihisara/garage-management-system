@@ -33,17 +33,19 @@ export function createJobApi(request) {
       }),
     vehicle: async (id, signal) =>
       (await request(`/vehicles/${validId(id)}`, { signal })).data,
-    options: async (signal) => {
-      const [vehicles, mechanics, appointments] = await Promise.all([
-        request('/vehicles?limit=100', { signal }),
-        request('/auth/mechanics', { signal }),
-        request('/appointments?limit=100&status=confirmed', { signal }),
-      ]);
-      return {
-        vehicles: vehicles.data,
-        mechanics: mechanics.data,
-        appointments: appointments.data,
-      };
+    vehicles: (options = {}, signal) =>
+      request(
+        `/vehicles?${query({ page: options.page || 1, limit: 10, search: options.search || '' })}`,
+        { signal },
+      ),
+    mechanics: async (signal) =>
+      (await request('/auth/mechanics', { signal })).data,
+    appointments: (vehicleId, page = 1, signal) => {
+      if (!vehicleId) return Promise.resolve({ data: [], meta: { total: 0 } });
+      return request(
+        `/appointments?${query({ page, limit: 10, status: 'confirmed', vehicleId })}`,
+        { signal },
+      );
     },
   };
 }
